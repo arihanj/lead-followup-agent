@@ -23,5 +23,5 @@ exit /b %errorlevel%
 %PY% -m streamlit run app.py
 exit /b %errorlevel%
 :serve
-%PY% -m http.server 8765 --directory sample_sites
+%PY% -m http.server 8765 --bind 127.0.0.1 --directory sample_sites
 exit /b %errorlevel%

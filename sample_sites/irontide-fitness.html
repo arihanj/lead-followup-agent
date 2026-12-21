@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IronTide Fitness | Small-Group Strength Training in Austin and San Antonio</title>
+<style>
+  :root { --navy: #0f1e2e; --steel: #8a9bab; --tide: #2fa4c7; --chalk: #f7f8f9; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; background: var(--chalk); color: var(--navy); line-height: 1.6; }
+  header { background: var(--navy); color: var(--chalk); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  header strong { letter-spacing: .12em; text-transform: uppercase; }
+  nav a { color: var(--tide); margin-left: 1rem; text-decoration: none; text-transform: uppercase; font-size: .85rem; }
+  .menu-btn { display: none; background: var(--tide); border: 0; color: var(--navy); padding: .35rem .8rem; font-weight: bold; }
+  main { max-width: 800px; margin: 0 auto; padding: 2rem; }
+  h1 { font-size: 2.3rem; text-transform: uppercase; line-height: 1.15; }
+  h2 { color: var(--tide); }
+  h3 { margin-bottom: .2rem; }
+  footer { border-top: 3px solid var(--tide); background: var(--navy); color: var(--steel); padding: 1.5rem 2rem; }
+  @media (max-width: 600px) { .menu-btn { display: inline-block; } nav { display: none; width: 100%; } nav.show { display: block; } }
+</style>
+</head>
+<body>
+<header id="home">
+  <strong>IronTide Fitness</strong>
+  <button class="menu-btn" type="button" aria-expanded="false">Menu</button>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#news">News</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Get strong with a coach who knows your name</h1>
+  <p>IronTide Fitness runs five boutique strength-training studios in Austin and San Antonio. Every class is coached, every program is written in-house, and no class ever has more than 12 people on the floor. Members book classes up to seven days ahead and get a reminder text two hours before each session.</p>
+
+  <section id="about">
+    <h2>About us</h2>
+    <p>IronTide was started in 2017 by former college strength coach Dana Whitcomb, who opened the first studio in a 2,400 square foot warehouse bay on East Cesar Chavez Street in Austin. Today we have studios in East Austin, Mueller and North Loop, plus Southtown and Alamo Heights in San Antonio. Our 23 coaches work with about 1,900 members, who logged roughly 96,000 class check-ins last year.</p>
+    <p>Because classes are capped at 12, popular times fill fast. Our 5:30 pm classes have a waitlist almost every weekday. When someone drops out, the next person on the list gets a text and has 30 minutes to claim the spot. To keep things fair for everyone waiting, late cancellations made less than eight hours before class count as a used session.</p>
+  </section>
+
+  <section id="services">
+    <h2>Services</h2>
+    <h3>Small-group strength classes</h3>
+    <p>Hour-long coached sessions built around squats, deadlifts, presses and carries, with a maximum of 12 people per class. Each class follows a six-week training block so you can track your numbers and see real progress.</p>
+    <h3>Personal training</h3>
+    <p>One-on-one sessions in 30 or 60 minute blocks with an IronTide coach. Many members pair one private session a month with their group classes to clean up technique or work around an old injury.</p>
+    <h3>Beginner on-ramp program</h3>
+    <p>Our Foundations on-ramp is four small-group sessions over two weeks that teach the main lifts, safe setup and how our programming works before you join regular classes. About 70 percent of new members start here, and no lifting experience is needed.</p>
+  </section>
+
+  <section id="news">
+    <h2>News</h2>
+    <h3>Early Lift classes start at 6 am, and our sixth studio is coming to South Austin</h3>
+    <p>September 22, 2026</p>
+    <p>Starting October 5, all five studios are adding 6 am Early Lift classes on weekdays. These 45 minute sessions were the top request in our summer member survey. We have also signed a lease for our sixth studio on South Congress Avenue near St. Elmo Road, set to open in January 2027 under head coach Luis Arredondo. Members who join the South Austin studio before opening day get the Foundations on-ramp program included with their first month.</p>
+  </section>
+</main>
+
+<footer id="contact">
+  <p>IronTide Fitness, 1815 East Cesar Chavez Street, Austin, TX 78702</p>
+  <p>Phone: (512) 555-0123 | Email: train@irontide-fitness.example</p>
+  <p>(c) 2026 IronTide Fitness</p>
+</footer>
+
+<script>
+  var btn = document.querySelector('.menu-btn');
+  btn.addEventListener('click', function () {
+    var open = document.querySelector('nav').classList.toggle('show');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+</script>
+</body>
+</html>

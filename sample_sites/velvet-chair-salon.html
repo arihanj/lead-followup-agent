@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velvet Chair Salon Co. | Hair Salons in Nashville and Franklin, Tennessee</title>
+<style>
+  body { margin: 0; font-family: "Trebuchet MS", Verdana, sans-serif; background: #fbf6f7; color: #35202b; line-height: 1.6; }
+  header { background: #5c1f3d; color: #fbe9ef; padding: 1.1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  header .brand { font-family: Georgia, serif; font-size: 1.6rem; font-style: italic; }
+  nav a { color: #f3c6d6; margin-left: 1.1rem; text-decoration: none; }
+  #nav-toggle { display: none; background: #b0476f; color: #fff; border: 0; padding: 0.35rem 0.8rem; border-radius: 4px; }
+  main { max-width: 840px; margin: 0 auto; padding: 2rem; }
+  h1 { color: #5c1f3d; font-family: Georgia, serif; font-size: 2.2rem; }
+  h2 { color: #b0476f; font-family: Georgia, serif; }
+  h3 { color: #5c1f3d; margin-bottom: 0.2rem; }
+  .date { color: #a07a88; }
+  footer { background: #35202b; color: #f3c6d6; padding: 1.5rem 2rem; font-size: 0.9rem; }
+  @media (max-width: 620px) { #nav-toggle { display: block; } nav { display: none; width: 100%; } nav.show { display: block; } nav a { display: block; margin: 0.5rem 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Velvet Chair Salon Co.</div>
+  <button id="nav-toggle">Menu</button>
+  <nav id="main-nav">
+    <a href="#top">Home</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#news">News</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <h1>Great hair, close to home, eight times over</h1>
+  <p>Velvet Chair Salon Co. runs eight hair salons in Nashville and Franklin, Tennessee, with about 90 stylists between them. Whether you need a quick trim before a work trip or a full colour change, there is a Velvet Chair chair a short drive away, and every salon follows the same standards for consultation, technique and clean-up.</p>
+
+  <section id="about">
+    <h2>About us</h2>
+    <p>Renata Coles opened the first Velvet Chair in 12 South in 2012 with four chairs and a waiting list. We now have salons in 12 South, East Nashville, Germantown, The Gulch, Sylvan Park and Green Hills, plus two in Franklin on Main Street and in Cool Springs. Renata still cuts hair at 12 South two days a week and leads our training team.</p>
+    <p>Most of our clients come back every six to eight weeks, so our front desk teams book the next visit before you leave the chair and send a reminder a few days ahead. That rhythm matters most in late November and December, when the holiday rush fills Saturdays at every location about three weeks out. During the holidays we open at 7 a.m. on weekdays and add Sunday hours at all eight salons, and we keep a short cancellation list for guests hoping to slip in earlier.</p>
+  </section>
+
+  <section id="services">
+    <h2>Services</h2>
+    <h3>Cuts and styling</h3>
+    <p>Precision cuts, dry cuts, curly cuts and blowouts for every hair type. Each appointment starts with a five-minute consultation so your stylist understands how you actually wear your hair.</p>
+    <h3>Colour</h3>
+    <p>Balayage, highlights, gloss, grey blending and corrective colour. New colour guests receive a patch test and a written formula card that stays on file at any of our eight salons.</p>
+    <h3>Extensions</h3>
+    <p>Tape-in and hand-tied extensions fitted by 14 stylists who specialize in them. Extension guests come back every six to eight weeks for a move-up appointment.</p>
+    <h3>Bridal</h3>
+    <p>Trials, wedding-day styling and on-site teams for bridal parties of up to ten. In 2025 our bridal team styled 310 weddings across Middle Tennessee.</p>
+  </section>
+
+  <section id="news">
+    <h2>News</h2>
+    <h3>Velvet Chair opens an apprentice academy for junior stylists</h3>
+    <p class="date">September 22, 2026</p>
+    <p>The Velvet Chair Apprentice Academy welcomes its first class of 12 licensed junior stylists in January 2027. The nine-month program runs out of a dedicated training floor above our Sylvan Park salon and is led by education director Lyle Ambrose. Apprentices practice on models two evenings a week, shadow senior stylists at all eight locations, and finish ready to build their own book of clients. Discounted model appointments with apprentices can be booked at any front desk.</p>
+  </section>
+</main>
+
+<footer id="contact">
+  <p>Velvet Chair Salon Co., 1817 Twelfth Avenue South, Nashville, TN 37203</p>
+  <p>Phone: (615) 555-0118 | Email: book@velvet-chair-salon.example</p>
+  <p>(c) 2026 Velvet Chair Salon Co.</p>
+</footer>
+
+<script>
+  document.getElementById('nav-toggle').onclick = function () {
+    document.getElementById('main-nav').classList.toggle('show');
+  };
+</script>
+</body>
+</html>

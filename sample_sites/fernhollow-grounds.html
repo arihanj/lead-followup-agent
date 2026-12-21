@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fernhollow Grounds | Commercial Landscaping in Metro Atlanta</title>
+<style>
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f4f1e8; color: #23301f; line-height: 1.6; }
+  header { background: #2f4a2a; color: #f4f1e8; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  header .brand { font-size: 1.4rem; font-weight: bold; letter-spacing: 0.03em; }
+  nav a { color: #d9e8b5; margin-left: 1.2rem; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  #menu-btn { display: none; background: none; border: 1px solid #d9e8b5; color: #d9e8b5; padding: 0.3rem 0.6rem; }
+  main { max-width: 860px; margin: 0 auto; padding: 2rem; }
+  h1 { color: #2f4a2a; font-size: 2rem; }
+  h2 { color: #5a7d2b; border-bottom: 2px solid #c8d89a; padding-bottom: 0.3rem; }
+  h3 { color: #2f4a2a; margin-bottom: 0.2rem; }
+  .date { color: #7a6a3a; font-style: italic; }
+  footer { background: #23301f; color: #c8d89a; padding: 1.5rem 2rem; font-size: 0.9rem; }
+  @media (max-width: 640px) { #menu-btn { display: inline-block; } nav { display: none; width: 100%; } nav.open { display: block; } nav a { display: block; margin: 0.4rem 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Fernhollow Grounds</div>
+  <button id="menu-btn" aria-label="Toggle menu">Menu</button>
+  <nav id="site-nav">
+    <a href="#top">Home</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#news">News</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <h1>Commercial grounds that look cared for every single week</h1>
+  <p>Fernhollow Grounds keeps the outdoor spaces of about 180 commercial properties across metro Atlanta clean, green and safe. Office parks in Perimeter Center, homeowner associations in Gwinnett and Cobb, and retail centres from Decatur to Kennesaw count on our crews to show up on the scheduled day, do the work, and leave the site tidy before tenants and shoppers arrive.</p>
+
+  <section id="about">
+    <h2>About us</h2>
+    <p>Delia Brannock founded Fernhollow Grounds in 2004 with one truck, two mowers and a handful of office park contracts in Sandy Springs. Today we employ 140 people, run 26 maintenance crews and operate from three yards in Marietta, Doraville and Stockbridge. Every property has a named account manager who walks the site with the property manager at least once a quarter and sends a short written report after each walk.</p>
+    <p>Property managers tell us the thing they value most is notice. Tenants and residents do not like surprises, so we confirm every scheduled site visit two business days ahead and again the afternoon before the crew arrives. If rain pushes a mow day back, the account manager calls or emails the property manager with the new date before the crew is rerouted, so nobody has to explain an empty parking lot or a running blower to an upset tenant.</p>
+  </section>
+
+  <section id="services">
+    <h2>Services</h2>
+    <h3>Weekly maintenance</h3>
+    <p>Mowing, edging, blowing, litter pickup and shrub pruning on a fixed weekly or biweekly route. Most office parks are serviced before 7 a.m. so parking areas are clear by the time tenants pull in.</p>
+    <h3>Irrigation management</h3>
+    <p>Spring start-up, monthly system checks, controller programming and winterization each November. Our technicians repair heads, valves and broken lines, and they log water use by zone so managers can see where the bill is going.</p>
+    <h3>Seasonal colour</h3>
+    <p>Four rotations a year of annuals at entrances, signs and courtyards. We plant pansies and violas in late October and switch to begonias and vinca in May. Installation dates are booked with each property manager a month ahead.</p>
+    <h3>Tree care</h3>
+    <p>Our arborists handle pruning, cabling, storm cleanup and removals. After a summer storm, the tree crew is on call around the clock for downed limbs blocking drives, sidewalks or parking areas.</p>
+  </section>
+
+  <section id="news">
+    <h2>News</h2>
+    <h3>Fernhollow Grounds acquires Tallowbrook Irrigation of Alpharetta</h3>
+    <p class="date">October 14, 2026</p>
+    <p>We have acquired Tallowbrook Irrigation, a nine-person irrigation contractor that has served north Fulton office parks and HOAs since 2011. Its founder, Ray Kessling, joins Fernhollow as irrigation director, and all 38 Tallowbrook clients keep their current technicians. The move brings our irrigation team to 22 technicians and lets us answer most irrigation service calls within one business day across the whole metro area.</p>
+  </section>
+</main>
+
+<footer id="contact">
+  <p>Fernhollow Grounds, 1450 Lakewood Service Road, Atlanta, GA 30315</p>
+  <p>Phone: (404) 555-0142 | Email: office@fernhollow-grounds.example</p>
+  <p>(c) 2026 Fernhollow Grounds. All rights reserved.</p>
+</footer>
+
+<script>
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('site-nav').classList.toggle('open');
+  });
+</script>
+</body>
+</html>

@@ -25,4 +25,4 @@ app:
 	$(PY) -m streamlit run app.py
 
 serve:
-	$(PY) -m http.server 8765 --directory sample_sites
+	$(PY) -m http.server 8765 --bind 127.0.0.1 --directory sample_sites

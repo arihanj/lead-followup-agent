@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copperline Freight | Midwest LTL Carrier with 14 Terminals</title>
+<style>
+  :root { --copper: #b8642d; --steel: #2f3b45; --concrete: #f1f1ee; --line: #d9d4cc; }
+  body { margin: 0; font-family: Verdana, Tahoma, sans-serif; background: var(--concrete); color: var(--steel); line-height: 1.55; }
+  header { background: var(--steel); border-bottom: 5px solid var(--copper); padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  header .name { color: #fff; font-weight: bold; font-size: 1.35rem; }
+  nav a { color: #f3c9a8; margin-left: 1rem; text-decoration: none; font-size: 0.9rem; }
+  #nav-btn { display: none; }
+  main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+  h1 { color: var(--copper); font-size: 1.9rem; }
+  h2 { border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+  section { margin-top: 2rem; }
+  footer { background: var(--steel); color: #c7cdd2; padding: 1.25rem 2rem; font-size: 0.85rem; }
+  @media (max-width: 600px) { #nav-btn { display: inline; } nav { display: none; } nav.show { display: block; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="name">Copperline Freight</div>
+  <button id="nav-btn" type="button">Menu</button>
+  <nav id="main-nav">
+    <a href="#home">Home</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#news">News</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="home">
+  <h1>Midwest less-than-truckload freight, delivered on the window you set</h1>
+  <p>Copperline Freight is a regional LTL carrier serving seven Midwest states from 14 terminals. With about 420 tractors on the road, we move partial loads for manufacturers, distributors and retailers who need dependable two-day service across the region. Most of our customers call their local terminal to set a delivery window, and our dispatch team confirms the appointment with the receiver before the truck leaves the dock.</p>
+
+  <section id="about">
+    <h2>About us</h2>
+    <p>Copperline was started in 1987 by Walt Brannigan with four trucks and a single terminal in Peoria, Illinois. His daughter, Renee Brannigan-Ochoa, has led the company as president since 2014. Today we employ about 610 drivers, dock workers and office staff, and we run terminals in Peoria, Chicago Heights, Rockford, Fort Wayne, Toledo, Columbus, Dayton, Grand Rapids, Lansing, Milwaukee, Madison, Des Moines, Cedar Rapids and St. Louis.</p>
+    <p>We handle roughly 5,200 shipments a day and our customer service desks take more than 3,000 calls a week, most of them about scheduling deliveries, changing appointment times and checking when a load will arrive. On-time delivery across the network was 97.1 percent last year.</p>
+  </section>
+
+  <section id="services">
+    <h2>Services</h2>
+    <h3>LTL shipping</h3>
+    <p>Palletized freight from one to ten pallets, with next-day service between most terminal pairs and two-day service across our seven-state network. Rates are quoted by class and weight, with no surprise fuel adjustments after pickup.</p>
+    <h3>Appointment deliveries</h3>
+    <p>Grocery warehouses, big-box retailers and construction sites often need freight to arrive in a narrow window. Call your terminal or book online, pick a two-hour window, and our dispatchers confirm it with the receiver and send a reminder the day before.</p>
+    <h3>Liftgate service</h3>
+    <p>About 160 of our trucks carry liftgates for deliveries to businesses without a loading dock, such as restaurants, schools and small shops. Request it when you book and we assign the right truck.</p>
+    <h3>Short-term warehousing</h3>
+    <p>Need to hold freight for a few days or a few weeks? Eight of our terminals offer secured short-term storage, with delivery scheduled whenever the customer is ready to receive.</p>
+  </section>
+
+  <section id="news">
+    <h2>News</h2>
+    <h3>Copperline opens Indianapolis cross-dock</h3>
+    <p>September 22, 2026</p>
+    <p>Our new 96-door cross-dock facility on the west side of Indianapolis near the airport is now open. The building connects our Illinois, Ohio and Michigan lanes and cuts one day off transit times for about 30 percent of our shipments that pass through Indiana. The site adds 70 jobs and becomes our 15th facility, with 40 more tractors joining the fleet by spring 2027.</p>
+  </section>
+</main>
+
+<footer id="contact">
+  <p>Copperline Freight, 2215 W Pioneer Parkway, Peoria, IL 61615</p>
+  <p>Phone: (309) 555-0119 | Email: dispatch@copperline-freight.example</p>
+  <p>(c) 2026 Copperline Freight</p>
+</footer>
+
+<script>
+  document.getElementById('nav-btn').onclick = function () {
+    document.getElementById('main-nav').classList.toggle('show');
+  };
+</script>
+</body>
+</html>
