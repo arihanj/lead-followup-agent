@@ -1,11 +1,9 @@
 import csv
-import json
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
-from agent import cache, pipeline
+from agent import pipeline
 from agent.config import Settings
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,40 +16,8 @@ def settings(**overrides):
     return Settings(**{**base, **overrides})
 
 
-def fake_client(mocker):
-    """Answers every lead with a valid draft that quotes the lead's own website title."""
-
-    def create(**kwargs):
-        prompt = kwargs["messages"][0]["content"]
-        title = prompt.split("<website>\n", 1)[1].splitlines()[0]  # first line of the site text is its <title>
-        company = title.split(" | ")[0]
-        payload = {
-            "company_summary": f"{company} is a local business. It serves customers in its region.",
-            "likely_pain_point": "They probably lose time to missed appointments.",
-            "email_subject": f"Quick idea for {company.split()[0]}",
-            "email_body": "Hi there,\n\nWorth a 15-minute call?\n\nBest,\n[Your name]",
-            "facts_used": [company],
-            "confidence": "medium",
-        }
-        return SimpleNamespace(
-            content=[SimpleNamespace(type="text", text=json.dumps(payload))],
-            stop_reason="end_turn",
-            usage=SimpleNamespace(input_tokens=1500, output_tokens=350),
-        )
-
-    client = mocker.Mock()
-    client.messages.create.side_effect = create
-    return client
-
-
-@pytest.fixture(autouse=True)
-def isolated_caches(tmp_path, monkeypatch):
-    monkeypatch.setattr(cache, "LIVE_DIR", tmp_path / "live")
-    monkeypatch.setattr(cache, "DEMO_DIR", tmp_path / "demo")
-
-
-def test_full_sample_run(mocker, tmp_path):
-    client = fake_client(mocker)
+def test_full_sample_run(site_echo_client, tmp_path):
+    client = site_echo_client
     progress = []
     result = pipeline.run(SAMPLE, lambda done, total, d: progress.append((done, total)), settings(), client, tmp_path)
 
@@ -85,8 +51,8 @@ def test_report_escapes_model_output(tmp_path):
     assert 'href="javascript:' not in page
 
 
-def test_lead_cap_is_enforced(mocker, tmp_path):
-    client = fake_client(mocker)
+def test_lead_cap_is_enforced(site_echo_client, tmp_path):
+    client = site_echo_client
     with pytest.raises(ValueError, match="MAX_LEADS=5"):
         pipeline.run(SAMPLE, settings=settings(max_leads=5), client=client, output_dir=tmp_path)
     client.messages.create.assert_not_called()

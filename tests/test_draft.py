@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import anthropic
 import pytest
 
-from agent import cache, draft
+from agent import draft
 from agent.config import Settings
 from agent.cost import cost_usd
 from agent.draft import ClaudeOutput, draft_for_lead, unverified_facts
@@ -50,12 +50,6 @@ def fake_client(mocker, *replies):
     client = mocker.Mock()
     client.messages.create.side_effect = list(replies)
     return client
-
-
-@pytest.fixture(autouse=True)
-def isolated_caches(tmp_path, monkeypatch):
-    monkeypatch.setattr(cache, "LIVE_DIR", tmp_path / "live")
-    monkeypatch.setattr(cache, "DEMO_DIR", tmp_path / "demo")
 
 
 def settings(**overrides):
