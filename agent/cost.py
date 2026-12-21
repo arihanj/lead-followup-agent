@@ -21,9 +21,9 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float | None:
     return (input_tokens * price["input"] + output_tokens * price["output"]) / 1_000_000
 
 
-# Rough per-lead size (~1,500 input / ~350 output tokens), used only for the warning before big live runs.
-EST_INPUT_TOKENS = 1500
-EST_OUTPUT_TOKENS = 350
+# Average per drafted lead in the recorded live run, retries included. Only used for the warning before big live runs.
+EST_INPUT_TOKENS = 2700
+EST_OUTPUT_TOKENS = 550
 CONFIRM_OVER_LEADS = 20  # live runs bigger than this show an estimate and ask first
 
 

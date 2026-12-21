@@ -1,0 +1,17 @@
+{
+  "mode": "live",
+  "model": "claude-sonnet-5-5",
+  "leads": 15,
+  "drafted": 12,
+  "failed": 3,
+  "confidence": {
+    "high": 8,
+    "medium": 4,
+    "low": 0
+  },
+  "avg_seconds_per_lead": 4.36,
+  "total_seconds": 14.7,
+  "total_cost_usd": 0.1307,
+  "cost_per_draft_usd": 0.0109,
+  "minutes_saved": 95.8
+}

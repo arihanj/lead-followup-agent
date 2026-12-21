@@ -14,8 +14,8 @@ from agent.fetch import FetchResult
 from agent.prompts import OUTPUT_SCHEMA, RETRY_TEMPLATE, SYSTEM_PROMPT, build_user_prompt
 
 # Haiku 5.5 and Sonnet 5.5 think by default and thinking counts toward max_tokens, so a tight cap
-# risks cut-off JSON. Low effort keeps the real output near the ~350-token estimate.
-MAX_TOKENS = 1024
+# risks cut-off JSON (it happened at 1,024 in a live run). Low effort keeps a normal reply near 450 tokens.
+MAX_TOKENS = 4096
 EFFORT = "low"
 # No temperature: Haiku 5.5 and Sonnet 5.5 reject any non-default sampling value with a 400.
 LEAD_FIELDS = ["name", "title", "company", "website", "last_contact_note"]

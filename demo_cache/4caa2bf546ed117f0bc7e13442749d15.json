@@ -1,0 +1,7 @@
+{
+  "model": "claude-sonnet-5-5",
+  "text": "{\"company_summary\":\"IronTide Fitness runs small-group strength-training studios in Austin and San Antonio, with classes capped at 12 people. It has five studios, 23 coaches and about 1,900 members.\",\"likely_pain_point\":\"With a waitlist at most weekday 5:30 pm classes and new 6 am classes coming, they probably want to be sure freed-up spots get claimed and that late cancellations do not leave empty spots.\",\"email_subject\":\"Your 5:30 pm class waitlists\",\"email_body\":\"Hi Jordan,\\n\\nI saw that IronTide's 5:30 pm classes have a waitlist almost every weekday, and that the next person gets a text with 30 minutes to claim a spot. You signed up for our webinar on class waitlists but could not make it, so I thought I would reach out directly.\\n\\nSince you already have a waitlist in place, I would be curious how it is working for you, and whether any spots still go unfilled after late cancellations. We help studios with waitlists, reminders and follow-ups, and I can share what we have seen.\\n\\nWould you be open to a 15-minute call in the next week or two?\\n\\nBest,\\n[Your name]\",\"facts_used\":[\"Our 5:30 pm classes have a waitlist almost every weekday.\",\"the next person on the list gets a text and has 30 minutes to claim the spot\"],\"confidence\":\"medium\"}",
+  "stop_reason": "end_turn",
+  "input_tokens": 2344,
+  "output_tokens": 457
+}

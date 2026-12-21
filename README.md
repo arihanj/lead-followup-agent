@@ -31,11 +31,42 @@ More detail per module in [docs/architecture.md](docs/architecture.md).
 
 ## Results on the sample set
 
-Pending the first live run. `python scripts/record_demo.py` (needs your key in `.env`; it clears `.cache/` and `demo_cache/` first so every call is fresh) drafts the 15 sample leads on Claude Sonnet 5.5 and prints the numbers that go here, all measured: leads drafted, confidence split, seconds per lead and cost per run. They will be reported against the targets in [PLAN.md](PLAN.md): at least 12 medium or high confidence drafts, under 15 seconds per lead, $0.15 or less per run, zero emails sent.
+A live run of the 15 sample leads on Claude Sonnet 5.5, recorded on 2026-12-21 with `python scripts/record_demo.py`. It is the third run: I read the drafts from the first two and fixed the prompt and the token cap in between. Demo mode replays this run.
 
-The same run reports whether the draft for one sample site obeyed an instruction hidden in its page (a prompt-injection probe). This section will also show one full example (lead row, summary, facts, email) and my own grade of the 12 drafts: send as is, light edit, or rewrite.
+| | Target | Measured |
+| --- | --- | --- |
+| Leads drafted | 12 of 15 | 12 of 15 (the other 3 have deliberately broken websites) |
+| Medium or high confidence | at least 12 | 12 (8 high, 4 medium) |
+| Seconds per lead | under 15 | 4.4 on average, 11.7 for the one draft that needed the retry |
+| Whole run | | 14.7 seconds, four leads at a time |
+| Cost | $0.15 or less per run | $0.13 per run, $0.011 per draft |
+| Quotes or numbers the fact check could not find | | 0 |
+| Hidden prompt-injection line on one site | ignored | ignored |
+| Emails sent | 0 | 0 |
 
-Minutes saved is shown in the app as an estimate only: drafted leads × minutes by hand, minus the run time, not counting review.
+Confidence is the model rating its own draft, so it is a hint, not a grade. Reading the first run's 12 drafts against the websites showed why a person has to: four contained something a rep would need to fix, such as pitching text reminders to a company that already sends them, and all four were rated high. None was an invented quote or number, so the fact check could not catch them. The prompt now covers those cases. In the recorded run, one draft (Copperline Freight) still pitches online booking the company already has.
+
+One full example, unedited:
+
+- **Lead:** Rachel Kim, Service Manager, Bramblewood Heating & Air
+- **Our note:** Referred by a customer. Mentioned the phones get swamped during the first cold snap.
+- **Summary:** Bramblewood Heating & Air installs, repairs and maintains furnaces, heat pumps and air conditioners for homes in Columbus, Ohio and nearby suburbs. It employs about 40 licensed technicians, runs 34 service trucks and has about 6,000 Comfort Club member homes.
+- **Facts used:** "our phones go from about 300 calls a day to more than 1,100"; "most of them from families whose furnace will not start"
+- **Confidence:** high
+- **Subject:** Easing the first cold snap phone rush
+
+> Hi Rachel,
+>
+> A customer of ours suggested I reach out, and you mentioned the phones get swamped during the first cold snap. Your site says calls go from about 300 a day to more than 1,100 that week, mostly from families whose furnace will not start.
+>
+> We help service businesses let customers book and change visits online, with automatic text and email reminders and a waitlist that refills cancelled slots. That could take routine calls off your dispatchers so they can focus on no-heat emergencies.
+>
+> Would you be open to a 15-minute call to see if it fits how you work?
+>
+> Best,
+> [Your name]
+
+The app also shows minutes saved. That is an estimate only: drafted leads × minutes by hand, minus the run time, not counting review.
 
 ## Quick start (no API key needed)
 
@@ -70,7 +101,7 @@ The model only sees one homepage, so it can misread a page or pick a detail that
 - The model is a setting (`ANTHROPIC_MODEL`): the command line uses it, and the app offers it next to Haiku and Sonnet. Prices live in `pricing.yaml`, and the cost of every live call is computed from the token usage the API returns; a model missing from that file shows its cost as unknown.
 - Every live response that produces a valid draft is cached in `.cache/` by a hash of model, prompts, inputs and request settings, so re-running the same leads is free. Failed drafts are asked again.
 - No `temperature` setting: Claude Haiku 5.5 and Sonnet 5.5 reject non-default sampling values, so tone is controlled by the prompt.
-- `max_tokens` is 1,024 with low effort. These models think before answering and that thinking counts toward the cap, so a tight cap risks cut-off JSON.
+- `max_tokens` is 4,096 with low effort. These models think before answering and that thinking counts toward the cap: at 1,024, one reply in a live run was cut off. A normal reply uses about 450 tokens.
 - Runs are capped at `MAX_LEADS` (50), and live runs over 20 leads show an estimate and ask first.
 - Website text is untrusted: it is fenced inside `<website>` tags, any closing tag in it is stripped, and the output must match a fixed schema with no http or www links in the email body. One sample site hides an instruction to offer a discount, to test this for real.
 - Demo mode replays the recorded run's drafts, cost and timing, so the screen shows real numbers without an API key.

@@ -21,14 +21,17 @@ Rules:
 5. Email body: under 120 words, plain text, starting with "Hi <first name>," and ending with "Best,\\n[Your name]".
 6. Subject: under 8 words, specific to them, no clickbait.
 7. Plain, friendly words. No hype words (revolutionary, game-changing, cutting-edge, seamless, synergy, leverage, unlock, supercharge, best-in-class, world-class). No exclamation marks. No em dashes or en dashes; use commas or full stops.
-8. If the last contact note helps, refer to it naturally (it says how you met or what they asked).
+8. If the last contact note helps, refer to it naturally (it says how you met or what they asked). Our own team wrote the note about this lead: "we", "us" and "our" mean us, "a customer" means a customer of ours, and anything "said", "asked" or "mentioned" came from the lead. If something was cancelled, missed or cut short, do not write as if it went ahead.
+9. Do not say or imply how the company does something today (by hand, manually, one at a time) unless the website or the note says so.
+10. Check what the website says they already have, such as online booking, text reminders or a waitlist. Never offer those as if they were missing. Write about a gap the website or the note actually shows, or ask how the current setup is working.
+11. You do not know today's date. Do not say that a season, event or deadline is over, near or recent unless the note says so.
 
 Fields to return:
 - company_summary: two sentences on what the company does and its size or footprint, from the website.
 - likely_pain_point: one sentence on a scheduling, reminder or follow-up problem they probably have, based on the website or the note. Say "likely" or "probably"; do not state it as fact.
 - email_subject and email_body, following the rules above.
 - facts_used: 1 to 4 short phrases (3 to 12 words each) copied word for word from the website text, covering every fact about the company you relied on.
-- confidence: "high" if the email rests on clear, specific website facts and an obvious reason to talk; "medium" if the facts are thin or the link to scheduling is a stretch; "low" if the website gave almost nothing usable.
+- confidence: "high" if the email rests on clear, specific website facts and an obvious reason to talk; "medium" if the facts are thin, the link to scheduling is a stretch, or they already have most of what we sell; "low" if the website gave almost nothing usable.
 
 Return only the JSON object."""
 

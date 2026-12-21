@@ -1,0 +1,7 @@
+{
+  "model": "claude-sonnet-5-5",
+  "text": "{\"company_summary\":\"Bramblewood Heating & Air installs, repairs and maintains furnaces, heat pumps and air conditioners for homes in Columbus, Ohio and nearby suburbs. It employs about 40 licensed technicians, runs 34 service trucks and has about 6,000 Comfort Club member homes.\",\"likely_pain_point\":\"During the first cold week, call volume probably jumps so far that customers who just need a tune-up or a visit time compete with emergency callers for the same phone lines.\",\"email_subject\":\"Easing the first cold snap phone rush\",\"email_body\":\"Hi Rachel,\\n\\nA customer of ours suggested I reach out, and you mentioned the phones get swamped during the first cold snap. Your site says calls go from about 300 a day to more than 1,100 that week, mostly from families whose furnace will not start.\\n\\nWe help service businesses let customers book and change visits online, with automatic text and email reminders and a waitlist that refills cancelled slots. That could take routine calls off your dispatchers so they can focus on no-heat emergencies.\\n\\nWould you be open to a 15-minute call to see if it fits how you work?\\n\\nBest,\\n[Your name]\",\"facts_used\":[\"our phones go from about 300 calls a day to more than 1,100\",\"most of them from families whose furnace will not start\"],\"confidence\":\"high\"}",
+  "stop_reason": "end_turn",
+  "input_tokens": 2461,
+  "output_tokens": 451
+}

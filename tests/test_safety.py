@@ -21,7 +21,7 @@ def test_no_code_path_can_send_email():
 def test_cost_from_pricing_yaml():
     assert cost_usd("claude-haiku-5-5", 1_000_000, 1_000_000) == pytest.approx(0.60)
     assert cost_usd("claude-sonnet-5-5", 1500, 350) == pytest.approx(0.0065)
-    assert estimate_run_usd("claude-sonnet-5-5", 15) == pytest.approx(15 * 0.0065)
+    assert estimate_run_usd("claude-sonnet-5-5", 15) == pytest.approx(15 * 0.0109)
     assert estimate_run_usd("claude-unknown", 15) is None
 
 
