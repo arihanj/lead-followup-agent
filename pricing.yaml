@@ -1,0 +1,7 @@
+# US dollars per million tokens, Claude API list prices (prompts up to 100K tokens).
+claude-haiku-5-5:
+  input: 0.10
+  output: 0.50
+claude-sonnet-5-5:
+  input: 2.00
+  output: 10.00
