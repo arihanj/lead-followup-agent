@@ -5,7 +5,6 @@ Needs ANTHROPIC_API_KEY in .env. Replaces demo_cache/ and clears .cache/ so ever
 """
 
 import argparse
-import csv
 import dataclasses
 import shutil
 import sys
@@ -13,10 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from agent import cache, sample_server  # noqa: E402
+from agent import cache, pipeline  # noqa: E402
 from agent.config import get_settings  # noqa: E402
-from agent.draft import draft_for_lead  # noqa: E402
-from agent.fetch import fetch_site  # noqa: E402
 
 SAMPLE_CSV = Path(__file__).resolve().parent.parent / "sample_data" / "leads.csv"
 
@@ -31,12 +28,9 @@ def main() -> None:
         sys.exit("Add ANTHROPIC_API_KEY to .env first.")
     shutil.rmtree(cache.DEMO_DIR, ignore_errors=True)
     shutil.rmtree(cache.LIVE_DIR, ignore_errors=True)
-    sample_server.start()
 
-    with open(SAMPLE_CSV, encoding="utf-8") as f:
-        for lead in csv.DictReader(f):
-            row = draft_for_lead(lead, fetch_site(lead["website"]), settings)
-            print(f"{lead['company']:<36} {row.error or row.confidence}")
+    result = pipeline.run(SAMPLE_CSV, lambda done, total, d: print(f"[{done}/{total}] {d.company}"), settings)
+    pipeline.print_summary(result)  # these are the real numbers for the README; output/ holds the details
     print(f"Recorded {len(list(cache.DEMO_DIR.glob('*.json')))} responses to {cache.DEMO_DIR}")
 
 
