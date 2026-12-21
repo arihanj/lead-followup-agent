@@ -19,6 +19,7 @@ class Settings:
     demo_mode: bool
     max_leads: int
     minutes_per_lead_by_hand: float
+    record_demo: bool = False  # set only by scripts/record_demo.py
 
 
 def get_settings() -> Settings:
