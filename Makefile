@@ -19,7 +19,7 @@ run:
 	$(PY) -m agent.pipeline sample_data/leads.csv
 
 test:
-	$(PY) -m pytest
+	$(PY) -m pytest --cov=agent --cov-report=term-missing --cov-fail-under=80
 
 app:
 	$(PY) -m streamlit run app.py

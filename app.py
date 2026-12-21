@@ -2,6 +2,7 @@
 
 import csv
 import io
+import os
 import tempfile
 from dataclasses import replace
 from pathlib import Path
@@ -10,6 +11,7 @@ import streamlit as st
 
 from agent import pipeline
 from agent.config import get_settings
+from agent.cost import CONFIRM_OVER_LEADS, estimate_run_usd
 
 SAMPLE_CSV = Path(__file__).resolve().parent / "sample_data" / "leads.csv"
 MODELS = {"Haiku 5.5 (fast)": "claude-haiku-5-5", "Sonnet 5.5 (best writing)": "claude-sonnet-5-5"}
@@ -29,18 +31,31 @@ with st.sidebar:
         st.info("Demo mode: replays a recorded run. No API calls and no key needed.")
     else:
         st.success("Live mode: drafts with the Claude API using your key from .env.")
-    run_clicked = st.button("Run", type="primary", use_container_width=True)
+
+    if use_sample or upload is None:
+        csv_path = SAMPLE_CSV
+    else:
+        if "upload_path" not in st.session_state:  # one temp file per browser session, rewritten on each rerun
+            fd, st.session_state.upload_path = tempfile.mkstemp(suffix=".csv")
+            os.close(fd)
+        Path(st.session_state.upload_path).write_bytes(upload.getvalue())
+        csv_path = st.session_state.upload_path
+    try:
+        n_leads = len(pipeline.read_leads(csv_path))
+    except (ValueError, UnicodeDecodeError) as err:
+        n_leads = 0
+        st.error(f"Can't read that CSV: {err}")
+    needs_ok = not settings.demo_mode and n_leads > CONFIRM_OVER_LEADS
+    if needs_ok:
+        estimate = estimate_run_usd(MODELS[label], n_leads)
+        st.warning(f"{n_leads} leads. Estimated cost on this model: about ${estimate or 0:.2f}.")
+    confirmed = st.checkbox("Run anyway", value=False) if needs_ok else True
+    run_clicked = st.button("Run", type="primary", use_container_width=True, disabled=not (n_leads and confirmed))
 
 st.title("Lead follow-up agent")
 st.caption("Reads each lead's website, writes a short research note and a personal follow-up email, and waits for your approval.")
 
 if run_clicked:
-    if use_sample or upload is None:
-        csv_path = SAMPLE_CSV
-    else:
-        with tempfile.NamedTemporaryFile("wb", suffix=".csv", delete=False) as tmp:
-            tmp.write(upload.getvalue())
-        csv_path = tmp.name
     with st.status("Drafting follow-ups...", expanded=True) as status:
         bar = st.progress(0.0)
         try:

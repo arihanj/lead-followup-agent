@@ -17,6 +17,7 @@ import anthropic
 
 from agent import sample_server
 from agent.config import Settings, get_settings
+from agent.cost import CONFIRM_OVER_LEADS, estimate_run_usd
 from agent.draft import LeadDraft, draft_for_lead
 from agent.fetch import fetch_site
 
@@ -182,12 +183,28 @@ def print_summary(result: RunResult) -> None:
             print(f"  Not drafted - {d.company}: {d.error}")
 
 
+def _confirm(question: str) -> bool:
+    try:
+        return input(question).strip().lower() in {"y", "yes"}
+    except EOFError:  # no one at the keyboard: treat as no
+        return False
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Research leads and draft follow-up emails (drafts only, nothing is sent).")
     parser.add_argument("csv_path", help="CSV with columns: " + ", ".join(sorted(REQUIRED_COLUMNS)))
+    parser.add_argument("--yes", action="store_true", help=f"skip the cost check for live runs over {CONFIRM_OVER_LEADS} leads")
     args = parser.parse_args(argv)
     try:
-        result = run(args.csv_path, progress_cb=lambda done, total, d: print(f"[{done}/{total}] {d.company}"))
+        settings = get_settings()
+        n_leads = len(read_leads(args.csv_path))
+        if not settings.demo_mode and n_leads > CONFIRM_OVER_LEADS and not args.yes:
+            estimate = estimate_run_usd(settings.model, n_leads)
+            shown = f"about ${estimate:.2f}" if estimate is not None else "unknown (model not in pricing.yaml)"
+            if not _confirm(f"{n_leads} leads on {settings.model}: estimated cost {shown}. Continue? [y/N] "):
+                print("Cancelled. Nothing was fetched or spent.")
+                return 1
+        result = run(args.csv_path, lambda done, total, d: print(f"[{done}/{total}] {d.company}"), settings)
     except (ValueError, OSError) as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1

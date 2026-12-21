@@ -19,3 +19,14 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float | None:
     if price is None:
         return None
     return (input_tokens * price["input"] + output_tokens * price["output"]) / 1_000_000
+
+
+# Per-lead sizing from the project plan (~1,500 input / ~350 output tokens). Swap in real averages after a run.
+EST_INPUT_TOKENS = 1500
+EST_OUTPUT_TOKENS = 350
+CONFIRM_OVER_LEADS = 20  # live runs bigger than this show an estimate and ask first
+
+
+def estimate_run_usd(model: str, n_leads: int) -> float | None:
+    """Rough cost of drafting n_leads, before running. None if the model is not in pricing.yaml."""
+    return cost_usd(model, n_leads * EST_INPUT_TOKENS, n_leads * EST_OUTPUT_TOKENS)

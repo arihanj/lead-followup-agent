@@ -17,7 +17,7 @@ exit /b 0
 %PY% -m agent.pipeline sample_data/leads.csv
 exit /b %errorlevel%
 :test
-%PY% -m pytest
+%PY% -m pytest --cov=agent --cov-report=term-missing --cov-fail-under=80
 exit /b %errorlevel%
 :app
 %PY% -m streamlit run app.py
