@@ -13,12 +13,15 @@ from agent.cost import cost_usd
 from agent.fetch import FetchResult
 from agent.prompts import OUTPUT_SCHEMA, RETRY_TEMPLATE, SYSTEM_PROMPT, build_user_prompt
 
-# The spec said 600. Haiku 5.5 and Sonnet 5.5 think by default and thinking counts toward the cap,
-# so 600 risks cut-off JSON. Low effort keeps actual output near the ~350-token estimate.
+# Haiku 5.5 and Sonnet 5.5 think by default and thinking counts toward max_tokens, so a tight cap
+# risks cut-off JSON. Low effort keeps the real output near the ~350-token estimate.
 MAX_TOKENS = 1024
 EFFORT = "low"
 # No temperature: Haiku 5.5 and Sonnet 5.5 reject any non-default sampling value with a 400.
 LEAD_FIELDS = ["name", "title", "company", "website", "last_contact_note"]
+LIVE_KEY_EXTRAS = {"max_tokens": MAX_TOKENS, "effort": EFFORT, "schema": OUTPUT_SCHEMA}  # change any, re-ask
+STORED_FIELDS = ("model", "text", "stop_reason", "input_tokens", "output_tokens")
+ALLOWED_NUMBERS = {"15"}  # the 15-minute call ask
 DASHES = ("\u2014", "\u2013")  # em dash, en dash
 FUZZY_MATCH = 0.88
 
@@ -35,6 +38,14 @@ class ClaudeOutput(BaseModel):
     facts_used: list[str] = Field(min_length=1, max_length=6)
     confidence: Literal["low", "medium", "high"]
 
+    @field_validator("facts_used")
+    @classmethod
+    def _facts_are_phrases(cls, v: list[str]) -> list[str]:
+        short = [f for f in v if len(f.split()) < 3]
+        if short:
+            raise ValueError(f"each fact must be a 3 to 12 word phrase copied from the website; too short: {short}")
+        return v
+
     @field_validator("email_subject")
     @classmethod
     def _subject_under_8_words(cls, v: str) -> str:
@@ -45,8 +56,12 @@ class ClaudeOutput(BaseModel):
     @field_validator("email_body")
     @classmethod
     def _body_under_120_words(cls, v: str) -> str:
-        if len(v.split()) > 120:
+        if len(v.split()) >= 120:
             raise ValueError(f"email_body must be under 120 words, got {len(v.split())}")
+        if not v.lstrip().startswith("Hi "):
+            raise ValueError('email_body must start with "Hi <first name>,"')
+        if re.search(r"https?://|www\.", v, re.IGNORECASE):
+            raise ValueError("no links in the email body")
         return v
 
     @field_validator("email_subject", "email_body")
@@ -54,6 +69,8 @@ class ClaudeOutput(BaseModel):
     def _no_long_dashes(cls, v: str) -> str:
         if any(d in v for d in DASHES):
             raise ValueError("no em dashes or en dashes; use commas or full stops")
+        if "!" in v:
+            raise ValueError("no exclamation marks")
         return v
 
 
@@ -97,6 +114,7 @@ def draft_for_lead(
         return row
 
     messages = [{"role": "user", "content": build_user_prompt(lead, fetch_result.text)}]
+    replies = []  # cached only once they lead to a valid draft, so failures are never replayed
     for attempt in (1, 2):
         row.attempts = attempt
         try:
@@ -111,11 +129,16 @@ def draft_for_lead(
             row.error = "API key was rejected. Check ANTHROPIC_API_KEY in .env."
             return row
         except anthropic.APIError as e:
-            row.error = f"API error: {type(e).__name__}"
+            detail = str(getattr(e, "message", "") or "")[:200]
+            row.error = f"API error: {type(e).__name__}" + (f" ({detail})" if detail else "")
             return row
         _add_usage(row, reply)
+        replies.append(reply)
         if reply["stop_reason"] == "refusal":
             row.error = "The model declined to write this draft."
+            return row
+        if reply["stop_reason"] == "max_tokens":
+            row.error = f"The reply was cut off at {MAX_TOKENS} tokens."
             return row
         try:
             output = ClaudeOutput.model_validate_json(reply["text"])
@@ -130,47 +153,60 @@ def draft_for_lead(
                 {"role": "user", "content": RETRY_TEMPLATE.format(error=problem)},
             ]
 
+    _save(replies, settings)
     row = row.model_copy(update=output.model_dump())
     # Facts may come from the site or from our own lead notes; anything else is treated as made up.
-    known_text = "\n".join([fetch_result.text] + [row.company, row.last_contact_note])
-    row.unverified_facts = unverified_facts(output.facts_used, known_text)
+    known_text = "\n".join([fetch_result.text, row.name, row.title, row.company, row.last_contact_note])
+    row.unverified_facts = unverified_facts(output.facts_used, known_text) + unverified_numbers(
+        [output.company_summary, output.likely_pain_point, output.email_subject, output.email_body], known_text
+    )
     if row.unverified_facts:
         row.confidence = "low"
     return row
 
 
 def _respond(messages: list, settings: Settings, client: anthropic.Anthropic | None) -> dict:
-    """Demo replay, else live cache, else a real API call. Returns the reply plus where it came from."""
+    """Demo replay, else live cache, else a real API call. Returns the reply, where it came from, and its cache keys."""
     demo_key = cache.make_key(None, SYSTEM_PROMPT, messages)
     if settings.demo_mode:
         reply = cache.get(demo_key, cache.DEMO_DIR)
         if reply is None:
             raise NoDemoResponse
-        return {**reply, "source": "demo"}
+        return {**reply, "source": "demo", "_key": None, "_demo_key": demo_key}
 
-    key = cache.make_key(settings.model, SYSTEM_PROMPT, messages)
-    reply, source = cache.get(key, cache.LIVE_DIR), "cache"
-    if reply is None:
-        client = client or anthropic.Anthropic(api_key=settings.api_key)
-        response = client.messages.create(
-            model=settings.model,
-            max_tokens=MAX_TOKENS,
-            system=SYSTEM_PROMPT,
-            messages=messages,
-            output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
-        )
-        reply, source = {
-            "model": settings.model,
-            "text": next((b.text for b in response.content if b.type == "text"), ""),
-            "stop_reason": response.stop_reason,
-            "input_tokens": response.usage.input_tokens,
-            "output_tokens": response.usage.output_tokens,
-        }, "live"
-        if reply["stop_reason"] != "refusal":  # a refusal may be transient: do not pin it
-            cache.put(key, reply, cache.LIVE_DIR)
-    if settings.record_demo:
-        cache.put(demo_key, reply, cache.DEMO_DIR)
-    return {**reply, "source": source}
+    key = cache.make_key(settings.model, SYSTEM_PROMPT, messages, LIVE_KEY_EXTRAS)
+    reply = cache.get(key, cache.LIVE_DIR)
+    if reply is not None:
+        return {**reply, "source": "cache", "_key": key, "_demo_key": demo_key}
+
+    client = client or anthropic.Anthropic(api_key=settings.api_key)
+    response = client.messages.create(
+        model=settings.model,
+        max_tokens=MAX_TOKENS,
+        system=SYSTEM_PROMPT,
+        messages=messages,
+        output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
+    )
+    return {
+        "model": settings.model,
+        "text": next((b.text for b in response.content if b.type == "text"), ""),
+        "stop_reason": response.stop_reason,
+        "input_tokens": response.usage.input_tokens,
+        "output_tokens": response.usage.output_tokens,
+        "source": "live",
+        "_key": key,
+        "_demo_key": demo_key,
+    }
+
+
+def _save(replies: list[dict], settings: Settings) -> None:
+    """Cache the replies that produced a valid draft (both legs of a retry, so replays follow the same path)."""
+    for reply in replies:
+        stored = {k: reply[k] for k in STORED_FIELDS}
+        if reply["source"] == "live":
+            cache.put(reply["_key"], stored, cache.LIVE_DIR)
+        if settings.record_demo:
+            cache.put(reply["_demo_key"], stored, cache.DEMO_DIR)
 
 
 def _add_usage(row: LeadDraft, reply: dict) -> None:
@@ -191,8 +227,25 @@ def unverified_facts(facts: list[str], source_text: str) -> list[str]:
     return [fact for fact in facts if not _appears_in(_normalize(fact), source)]
 
 
+def unverified_numbers(texts: list[str], source_text: str) -> list[str]:
+    """Numbers written in the draft that appear nowhere in source_text (the 15-minute ask is allowed)."""
+    source = set(_normalize(source_text).split())
+    found = []
+    for text in texts:
+        for token in _normalize(text).split():
+            if any(c.isdigit() for c in token) and token not in source and token not in ALLOWED_NUMBERS:
+                found.append(f'"{token}" in the draft is not on the website')
+    return list(dict.fromkeys(found))
+
+
 def _normalize(text: str) -> str:
+    text = re.sub(r"(?<=\d),(?=\d)", "", text)  # 1,800 -> 1800, so "800" cannot match part of it
+    text = re.sub(r"(?<=\d)\.(?=\d)", "p", text)  # 2.5 -> 2p5, same reason
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
+
+
+def _stem(word: str) -> str:
+    return word[:-1] if len(word) > 3 and word.endswith("s") else word
 
 
 def _appears_in(fact: str, source: str) -> bool:
@@ -201,8 +254,9 @@ def _appears_in(fact: str, source: str) -> bool:
     if f" {fact} " in f" {source} ":
         return True
     words = source.split()
-    if not set(re.findall(r"\d+", fact)) <= set(words):  # a changed number is never a "small difference"
-        return False
-    n = len(fact.split())
-    windows = (" ".join(words[i : i + n]) for i in range(max(1, len(words) - n + 1)))
-    return any(SequenceMatcher(None, fact, w).ratio() >= FUZZY_MATCH for w in windows)
+    if not {_stem(w) for w in fact.split()} <= {_stem(w) for w in words}:
+        return False  # every word (numbers and names included) must be on the page
+    n = len(fact.split())  # fuzzy matching only forgives order, plurals and dropped words
+    numbers = {t for t in fact.split() if any(c.isdigit() for c in t)}  # and never moves a number between sentences
+    windows = (words[i : i + n] for i in range(max(1, len(words) - n + 1)))
+    return any(numbers <= set(w) and SequenceMatcher(None, fact, " ".join(w)).ratio() >= FUZZY_MATCH for w in windows)

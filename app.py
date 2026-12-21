@@ -20,26 +20,35 @@ EXPORT_FIELDS = ["name", "title", "company", "website", "email_subject", "email_
 
 st.set_page_config(page_title="Lead follow-up agent", layout="wide")
 settings = get_settings()
+MODELS.setdefault(settings.model, settings.model)  # ANTHROPIC_MODEL is always one of the choices
 
 with st.sidebar:
     st.header("Leads")
     upload = st.file_uploader("Upload a CSV", type="csv", help="Columns: name, title, company, website, last_contact_note")
-    use_sample = st.checkbox("Use sample data", value=True)
     models = list(MODELS.values())
-    label = st.selectbox("Model", list(MODELS), index=models.index(settings.model) if settings.model in models else 0)
+    label = st.selectbox(
+        "Model",
+        list(MODELS),
+        index=models.index(settings.model) if settings.model in models else 0,
+        disabled=settings.demo_mode,
+        help="Demo mode replays the recorded run, whatever model is picked." if settings.demo_mode else None,
+    )
     if settings.demo_mode:
         st.info("Demo mode: replays a recorded run. No API calls and no key needed.")
     else:
         st.success("Live mode: drafts with the Claude API using your key from .env.")
 
-    if use_sample or upload is None:
+    if upload is None:
         csv_path = SAMPLE_CSV
+        st.caption("No file uploaded: using the 15 sample leads.")
     else:
         if "upload_path" not in st.session_state:  # one temp file per browser session, rewritten on each rerun
             fd, st.session_state.upload_path = tempfile.mkstemp(suffix=".csv")
             os.close(fd)
         Path(st.session_state.upload_path).write_bytes(upload.getvalue())
         csv_path = st.session_state.upload_path
+        if settings.demo_mode:
+            st.warning("Demo mode only replays the sample leads. Set DEMO_MODE=false in .env to draft your own.")
     try:
         n_leads = len(pipeline.read_leads(csv_path))
     except (ValueError, UnicodeDecodeError) as err:
@@ -48,7 +57,8 @@ with st.sidebar:
     needs_ok = not settings.demo_mode and n_leads > CONFIRM_OVER_LEADS
     if needs_ok:
         estimate = estimate_run_usd(MODELS[label], n_leads)
-        st.warning(f"{n_leads} leads. Estimated cost on this model: about ${estimate or 0:.2f}.")
+        shown = f"about ${estimate:.2f}" if estimate is not None else "unknown (model not in pricing.yaml)"
+        st.warning(f"{n_leads} leads. Estimated cost on this model: {shown}.")
     confirmed = st.checkbox("Run anyway", value=False) if needs_ok else True
     run_clicked = st.button("Run", type="primary", use_container_width=True, disabled=not (n_leads and confirmed))
 
@@ -76,14 +86,19 @@ result = st.session_state.get("result")
 summary = result.summary if result else None
 tiles = st.columns(4)
 tiles[0].metric("Leads", f"{summary['drafted']} of {summary['leads']}" if summary else "-", help="Drafted / in the file")
-tiles[1].metric("Avg seconds per lead", f"{summary['avg_seconds_per_lead']:.1f}" if summary else "-")
-tiles[2].metric("Total cost", f"${summary['total_cost_usd']:.3f}" if summary else "-")
-tiles[3].metric("Minutes saved", f"{summary['minutes_saved']:.0f}" if summary else "-", help="Leads drafted x minutes per lead by hand, minus this run's time")
+tiles[1].metric("Avg seconds per lead", pipeline._num(summary["avg_seconds_per_lead"], ".1f") if summary else "-")
+tiles[2].metric("Total cost", pipeline._money(summary["total_cost_usd"], ".3f") if summary else "-")
+tiles[3].metric(
+    "Minutes saved (est.)",
+    pipeline._num(summary["minutes_saved"], ".0f") if summary else "-",
+    help=f"Estimate: leads drafted x {settings.minutes_per_lead_by_hand} minutes each by hand, minus this run's time. "
+    "Leaves out the time you spend reviewing.",
+)
 if summary and summary["mode"] == "demo":
-    st.caption("Demo replay: costs come from the recorded live run. Nothing was spent now.")
+    st.caption("Demo replay: cost and timing come from the recorded live run. Nothing was spent now.")
 
 if not result:
-    st.info("Choose the sample data or upload a CSV, then press Run.")
+    st.info("Press Run to draft the sample leads, or upload your own CSV first.")
 else:
     run_id = st.session_state.run_id
     approved = []
@@ -101,13 +116,15 @@ else:
             st.markdown("**Facts used**")
             for fact in d.facts_used:
                 st.markdown(f"- {fact}" + ("  :red[(not found on the site)]" if fact in d.unverified_facts else ""))
+            for problem in [u for u in d.unverified_facts if u not in d.facts_used]:
+                st.markdown(f":red[{problem}]")
             if st.checkbox("Approve", key=f"approve_{run_id}_{i}"):
                 approved.append({**d.model_dump(include=set(EXPORT_FIELDS)), "email_subject": subject, "email_body": body})
 
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=EXPORT_FIELDS)
     writer.writeheader()
-    writer.writerows(approved)
+    writer.writerows([{k: pipeline.csv_safe(v) for k, v in row.items()} for row in approved])
     st.download_button(
         f"Download approved drafts (CSV, {len(approved)})",
         buffer.getvalue().encode("utf-8"),

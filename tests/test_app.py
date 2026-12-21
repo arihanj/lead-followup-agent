@@ -29,7 +29,8 @@ def test_run_edit_approve_download(site_echo_client, mocker, monkeypatch, tmp_pa
     button = at.get("download_button")[0].proto
     assert button.label == "Download approved drafts (CSV, 3)" and not button.disabled
     assert at.text_area[0].value.startswith("Hi Dana,\n\nEdited by me.")
-    assert "Nothing is sent" in at.caption[-1].value
+    assert "Nothing is sent" in at.main.caption[-1].value
+    assert "sample leads" in at.sidebar.caption[0].value  # no upload: the sample is used, and it says so
 
 
 def test_demo_mode_without_recording_shows_reasons(monkeypatch, tmp_path):
@@ -37,6 +38,7 @@ def test_demo_mode_without_recording_shows_reasons(monkeypatch, tmp_path):
     monkeypatch.setattr(pipeline, "OUTPUT_DIR", tmp_path)
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert "Demo mode" in at.sidebar.info[0].value
+    assert at.sidebar.selectbox[0].disabled  # the recording is replayed whatever model is picked
     at.sidebar.button[0].click().run()
     assert len(at.error) == 15 and len(at.text_area) == 0
     assert at.get("download_button")[0].proto.disabled

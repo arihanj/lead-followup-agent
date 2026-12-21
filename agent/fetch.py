@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import requests
 from bs4 import BeautifulSoup
 
-TIMEOUT_S = 10
+TIMEOUT_S = 10  # shortcut: per connect/read, not total, and page size is uncapped; stream with a deadline for untrusted hosts at scale
 MAX_CHARS = 4000
 MIN_WORDS = 30
 USER_AGENT = "lead-followup-agent/1.0 (reads one homepage per lead to draft a sales follow-up for human review)"

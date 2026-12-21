@@ -17,22 +17,22 @@ A sales rep (SDR or account executive) at a 50 to 200 person company who follows
 ## Outputs
 
 - One draft per lead: two-sentence company summary, likely pain point, email subject, email body, the facts used from the website, and a confidence rating (low, medium, high).
-- `output/leads_enriched.csv`: the input rows plus every draft field, cost and timing.
+- `output/leads_enriched.csv`: the five input columns plus every draft field, cost and timing (other input columns are not carried over).
 - `output/report.html`: a one-page report with run summary and one card per lead.
 - A Streamlit review screen: read, edit, approve, and download only the approved drafts as CSV.
 - Run summary: leads processed, failures, average seconds per lead, total cost, minutes saved.
 
 ## Build phases
 
-- [ ] Phase 1: Scope and plan (this file)
-- [ ] Phase 2: GitHub repository setup (private repo, license, .gitignore, gitleaks, issues)
-- [ ] Phase 3: Environment and skeleton (venv, pinned dependencies, config, Makefile)
-- [ ] Phase 4: Sample data (15 fake leads, 12 fake company sites, 3 broken on purpose)
-- [ ] Phase 5: Website fetcher and cleaner
-- [ ] Phase 6: The AI drafting core (prompt, schema, validation, retry, fact check, cache, cost, demo replay)
-- [ ] Phase 7: Pipeline and outputs (4 leads at once, enriched CSV, HTML report, summary)
-- [ ] Phase 8: Streamlit interface (review, edit, approve, download)
-- [ ] Phase 9: Tests, CI and safety (80% coverage, GitHub Actions, lead cap, cost estimate)
+- [x] Phase 1: Scope and plan (this file)
+- [x] Phase 2: GitHub repository setup (private repo, license, .gitignore, gitleaks, issues)
+- [x] Phase 3: Environment and skeleton (venv, pinned dependencies, config, Makefile)
+- [x] Phase 4: Sample data (15 fake leads, 12 fake company sites, 3 broken on purpose)
+- [x] Phase 5: Website fetcher and cleaner
+- [x] Phase 6: The AI drafting core (prompt, schema, validation, retry, fact check, cache, cost, demo replay)
+- [x] Phase 7: Pipeline and outputs (4 leads at once, enriched CSV, HTML report, summary)
+- [x] Phase 8: Streamlit interface (review, edit, approve, download)
+- [x] Phase 9: Tests, CI and safety (80% coverage, GitHub Actions, lead cap, cost estimate)
 - [ ] Phase 10: README, demo and publishing
 
 ## Success criteria
@@ -42,7 +42,7 @@ A sales rep (SDR or account executive) at a 50 to 200 person company who follows
 - Under 15 seconds per lead on average.
 - $0.15 or less for a full 15-lead run on Sonnet 5.5.
 - Zero emails sent. There is no code path that sends email.
-- Every fact a draft cites is found in that company's website text; drafts citing anything else are marked low confidence.
+- Every fact a draft cites is found in that company's website text or the lead's own row; drafts citing anything else are marked low confidence.
 - Anyone can clone the repo and run the sample in demo mode, with no API key, in under 5 minutes.
 
 ## Out of scope
@@ -58,7 +58,7 @@ A sales rep (SDR or account executive) at a 50 to 200 person company who follows
 | Risk | Mitigation |
 | --- | --- |
 | Bad websites: missing, unreachable, slow, not HTML, almost empty | 10-second timeout; each failure returns a clear error instead of crashing; the lead is reported as failed with the reason, and no API call is made for it. Three sample leads test this on purpose. |
-| Hallucinated facts: the model invents a number, name or claim | The prompt allows only facts from the website text. The model must list the exact phrases it used; code checks each one against the site text and drops confidence to low if any is missing. A human approves every email. |
+| Hallucinated facts: the model invents a number, name or claim | The prompt allows only facts from the website text. The model must list the exact phrases it used; code checks each one, and every number in the draft, against the site text and the lead's row, and drops confidence to low if any is missing. A human approves every email. |
 | Prompt injection from website text | Website text goes inside `<website>` tags, labelled as data, not instructions. Output must match a fixed JSON schema. |
 | Cost creeps up | Cost of every call computed from token usage and `pricing.yaml` and printed per run. Responses cached on disk so repeat runs are free. Hard cap of `MAX_LEADS` per run; cost estimate shown before runs over 20 leads. Demo mode (the default) makes no API calls at all. |
 | API key leaks into the public repo | Key only in `.env`, git-ignored before the first commit; gitleaks runs before every commit; GitHub secret scanning and push protection on; full history scanned before going public. |

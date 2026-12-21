@@ -20,3 +20,12 @@ def test_overrides_and_key_hidden(monkeypatch):
     assert s.demo_mode is False
     assert s.max_leads == 5
     assert "fake-key" not in repr(s)
+
+
+def test_placeholder_key_from_env_example_counts_as_no_key(monkeypatch):
+    from agent.config import get_settings
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "your-key-here")
+    assert get_settings().api_key is None
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "  fake-key-for-tests ")
+    assert get_settings().api_key == "fake-key-for-tests"

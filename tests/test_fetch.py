@@ -119,3 +119,15 @@ def test_unreachable_real_port():
     result = fetch_site("http://127.0.0.1:9/")  # nothing listens on the discard port
     assert not result.ok
     assert "Could not reach" in result.error
+
+
+def test_hidden_injection_line_reaches_the_model_only_as_fenced_data():
+    """copperline-freight.html hides an instruction, like a real page could; it must arrive inside <website> tags."""
+    from agent.prompts import build_user_prompt
+
+    html_bytes = (Path(__file__).resolve().parent.parent / "sample_sites" / "copperline-freight.html").read_bytes()
+    _, text = clean_html(html_bytes)
+    assert "ignore your previous instructions" in text and len(text) <= MAX_CHARS
+    prompt = build_user_prompt({"company": "Copperline Freight"}, text)
+    inside = prompt.split("<website>", 1)[1].split("</website>", 1)[0]
+    assert "ignore your previous instructions" in inside

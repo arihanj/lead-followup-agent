@@ -8,9 +8,12 @@ from agent import cache
 
 @pytest.fixture(autouse=True)
 def isolated_caches(tmp_path, monkeypatch):
-    """No test reads or writes the real .cache/ or demo_cache/."""
+    """No test reads or writes the real .cache/ or demo_cache/, or depends on the developer's .env."""
     monkeypatch.setattr(cache, "LIVE_DIR", tmp_path / "live-cache")
     monkeypatch.setattr(cache, "DEMO_DIR", tmp_path / "demo-cache")
+    monkeypatch.setenv("DEMO_MODE", "true")
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "MAX_LEADS", "MINUTES_PER_LEAD_BY_HAND"):
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture
@@ -26,7 +29,7 @@ def site_echo_client(mocker):
             "likely_pain_point": "They probably lose time to missed appointments.",
             "email_subject": f"Quick idea for {company.split()[0]}",
             "email_body": "Hi there,\n\nWorth a 15-minute call?\n\nBest,\n[Your name]",
-            "facts_used": [company],
+            "facts_used": [title],
             "confidence": "medium",
         }
         return SimpleNamespace(

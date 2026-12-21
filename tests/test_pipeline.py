@@ -81,3 +81,43 @@ def test_cli_demo_mode_without_recording(monkeypatch, tmp_path, capsys):
 def test_cli_reports_bad_file(capsys):
     assert pipeline.main(["does-not-exist.csv"]) == 1
     assert "Error:" in capsys.readouterr().err
+
+
+def test_demo_mode_shows_recorded_timing_not_replay_time(tmp_path, capsys):
+    from agent import cache
+
+    s = pipeline.summarize([], 0.5, settings(demo_mode=True))
+    assert all(s[k] is None for k in pipeline.TIMING_FIELDS)  # no recording yet: shown as n/a, never as 0.5 s
+    pipeline.write_report([], s, tmp_path / "report.html")
+    assert "n/a" in (tmp_path / "report.html").read_text(encoding="utf-8")
+    pipeline.print_summary(pipeline.RunResult([], s))
+    assert "n/a" in capsys.readouterr().out
+
+    timing = {"avg_seconds_per_lead": 6.2, "total_seconds": 31.0, "minutes_saved": 95.5}
+    cache.put(pipeline.RECORDED_SUMMARY, {"leads": 0, "drafted": 0, **timing}, cache.DEMO_DIR)
+    s = pipeline.summarize([], 0.5, settings(demo_mode=True))
+    assert {k: s[k] for k in pipeline.TIMING_FIELDS} == timing
+
+    cache.put(pipeline.RECORDED_SUMMARY, {"leads": 15, "drafted": 12, **timing}, cache.DEMO_DIR)
+    s = pipeline.summarize([], 0.5, settings(demo_mode=True))  # a different CSV: the recording's timing is not its own
+    assert all(s[k] is None for k in pipeline.TIMING_FIELDS)
+
+
+def test_unpriced_model_reports_unknown_cost_not_zero(tmp_path, capsys):
+    from agent.draft import LeadDraft
+
+    row = LeadDraft(name="A", title="B", company="C", website="", last_contact_note="", cost_usd=None)
+    s = pipeline.summarize([row], 1.0, settings())
+    assert s["total_cost_usd"] is None and s["cost_per_draft_usd"] is None
+    pipeline.print_summary(pipeline.RunResult([row], s))
+    assert "Total cost: unknown" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not (ROOT / "demo_cache" / "run_summary.json").exists(), reason="demo not recorded yet")
+def test_recorded_demo_still_replays(monkeypatch, tmp_path):
+    """Editing the prompt, the sample sites or the cleaner changes every cache key: re-record if this fails."""
+    from agent import cache
+
+    monkeypatch.setattr(cache, "DEMO_DIR", ROOT / "demo_cache")
+    s = pipeline.run(SAMPLE, settings=settings(demo_mode=True), output_dir=tmp_path).summary
+    assert (s["drafted"], s["failed"]) == (12, 3)

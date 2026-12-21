@@ -10,8 +10,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_no_code_path_can_send_email():
-    sources = list((ROOT / "agent").glob("*.py")) + [ROOT / "app.py"] + list((ROOT / "scripts").glob("*.py"))
-    banned = re.compile(r"smtplib|email\.mime|sendgrid|mailgun|postmark|send_message|sendmail|gmail", re.IGNORECASE)
+    sources = [p for p in ROOT.rglob("*.py") if not ({".venv", "tests"} & set(p.relative_to(ROOT).parts))]
+    banned = re.compile(
+        r"smtplib|email\.mime|sendgrid|mailgun|postmark|resend|send_message|send_email|sendmail|gmail", re.IGNORECASE
+    )
     offenders = [p.name for p in sources if banned.search(p.read_text(encoding="utf-8"))]
     assert offenders == []
 
@@ -69,3 +71,9 @@ def test_cli_lead_cap(big_csv, monkeypatch, capsys):
     monkeypatch.setenv("MAX_LEADS", "10")
     assert pipeline.main([str(big_csv)]) == 1
     assert "MAX_LEADS=10" in capsys.readouterr().err
+
+
+def test_csv_cells_cannot_become_formulas():
+    assert pipeline.csv_safe("=HYPERLINK(\"http://x\")") == "'=HYPERLINK(\"http://x\")"
+    assert pipeline.csv_safe("Hi Dana,") == "Hi Dana,"
+    assert pipeline.csv_safe(3) == 3

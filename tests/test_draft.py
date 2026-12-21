@@ -160,7 +160,12 @@ def test_api_error_is_reported(mocker):
         ("our 10th office opens in Beaverton", True),
         ("OUR 10TH OFFICE OPENS IN BEAVERTON.", True),  # case and punctuation
         ("founded in 2009 by Dr Miriam Okafor", True),
-        ("about 1800 calls a week", False),  # "1,800" splits into 1 and 800, so 1800 is a new number
+        ("about 1800 calls a week", True),  # same number as "1,800"
+        ("800 calls a week", False),  # part of a number is not the number
+        ("Nine family dental offices founded in 2009", False),  # both numbers are on the page, but not together
+        ("Five family dental offices along the Oregon coast", False),  # swapped word
+        ("Founded in 2009 by Dr. Miriam Okonkwo", False),  # changed name
+        ("our front desk never answers about 1,800 calls a week", False),  # inserted word
         ("our 11th office opens in Beaverton", False),  # changed number
         ("Nine family dental office along the Oregon coast", True),  # small wording slip
         ("twelve offices across Washington state", False),
@@ -180,6 +185,10 @@ def test_fact_check(fact, found):
         ("email_body", "Hi Dana, quick note \u2014 worth a call?"),
         ("email_subject", "A subject \u2013 with an en dash"),
         ("facts_used", []),
+        ("facts_used", ["dental"]),  # facts must be phrases, not single words
+        ("email_body", "Hi Dana, great news!"),
+        ("email_body", "Hi Dana, see www.example.com for details."),
+        ("email_body", "Dear Dana, worth a call?"),
     ],
 )
 def test_output_rules(field, value):
@@ -197,3 +206,48 @@ def test_unknown_model_cost_is_none(mocker):
     row = draft_for_lead(LEAD, SITE, settings(model="claude-unpriced"), fake_client(mocker, reply(GOOD)))
     assert row.cost_usd is None and row.error is None
     assert draft.MAX_TOKENS >= 600
+
+
+def test_numbers_in_the_email_must_be_on_the_site(mocker):
+    invented = {**GOOD, "email_body": "Hi Dana,\n\nWith your 14 offices, worth a 15-minute call?\n\nBest,\n[Your name]"}
+    row = draft_for_lead(LEAD, SITE, settings(), fake_client(mocker, reply(invented)))
+    assert row.confidence == "low"
+    assert row.unverified_facts == ['"14" in the draft is not on the website']
+
+
+def test_cut_off_reply_is_reported_not_retried(mocker):
+    client = fake_client(mocker, reply('{"company_summary": "Salt', stop_reason="max_tokens"))
+    row = draft_for_lead(LEAD, SITE, settings(), client)
+    assert client.messages.create.call_count == 1
+    assert "cut off" in row.error
+
+
+def test_failed_drafts_are_not_cached(mocker):
+    draft_for_lead(LEAD, SITE, settings(), fake_client(mocker, reply("not json"), reply("still not json")))
+    client = fake_client(mocker, reply(GOOD))
+    row = draft_for_lead(LEAD, SITE, settings(), client)
+    assert client.messages.create.call_count == 1 and row.source == "live" and row.error is None
+
+
+def test_retry_chain_replays_from_cache(mocker):
+    bad = {**GOOD, "email_subject": "One two three four five six seven eight words"}
+    draft_for_lead(LEAD, SITE, settings(), fake_client(mocker, reply(bad), reply(GOOD)))
+    client = fake_client(mocker)
+    row = draft_for_lead(LEAD, SITE, settings(), client)
+    client.messages.create.assert_not_called()
+    assert (row.attempts, row.source, row.error) == (2, "cache", None)
+
+
+def test_half_written_cache_file_is_a_miss(tmp_path):
+    from agent import cache
+
+    (tmp_path / "abc.json").write_text('{"text": "cut', encoding="utf-8")
+    assert cache.get("abc", tmp_path) is None
+    cache.put("abc", {"ok": 1}, tmp_path)
+    assert cache.get("abc", tmp_path) == {"ok": 1} and not list(tmp_path.glob("*.tmp"))
+
+
+def test_a_number_from_elsewhere_on_the_page_does_not_verify_a_fact():
+    page = "We run 120 offices across the state. Founded 12 years ago."
+    assert unverified_facts(["we run 12 offices"], page) == ["we run 12 offices"]
+    assert unverified_facts(["we run 120 offices"], page) == []

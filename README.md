@@ -1,31 +1,86 @@
 # lead-followup-agent
 
-AI agent that researches sales leads and drafts personalized follow-up emails for human review.
+An AI agent that reads each sales lead's website, writes a short research note and a personalized follow-up email, and waits for a person to edit and approve every draft. It never sends anything.
 
-## Demo
+[![tests](https://github.com/arihanj/lead-followup-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/arihanj/lead-followup-agent/actions/workflows/tests.yml)
 
-`docs/demo.gif` (coming in Phase 10)
+![Demo: upload, run, open two cards, edit one, approve, download](docs/demo.gif)
 
 ## The problem
 
-(Phase 10)
+A sales rep at a growing company gets 15 to 50 new leads a week and should follow up with each one while the conversation is still warm. A good follow-up needs one real detail about the company, which means opening the website, skimming it and writing from scratch, several minutes per lead (the app assumes 8; set `MINUTES_PER_LEAD_BY_HAND` to your own number). Under time pressure that step gets skipped and the emails go out generic, so they get ignored.
 
 ## How it works
 
-(Phase 10)
+```
+leads.csv ─► fetch website ─► clean text ─► Claude (one call per lead) ─► validated JSON draft
+                                                                  │
+                    output/leads_enriched.csv  ◄── pipeline ◄─────┘
+                    output/report.html
+                    Streamlit app: review → edit → approve → download
+```
 
-## Setup
+It is a fixed pipeline rather than an open-ended agent: code decides every step and the model makes one structured call per lead, which keeps runs predictable, testable and cheap.
 
-(Phase 10: under 5 commands, no API key needed)
+1. **Fetch** each lead's homepage (10-second connect and read timeouts, honest User-Agent) and keep only the readable parts: title, headings, paragraphs and list items. Missing, unreachable or near-empty sites become a clear "not drafted" reason instead of a crash.
+2. **Draft** with one Claude call per lead. The site text goes inside `<website>` tags marked as data, not instructions. The model returns structured JSON: a two-sentence company summary, a likely pain point, a subject under 8 words, a body under 120 words, the exact phrases it relied on, and a confidence rating.
+3. **Check** the output: pydantic validates the hard rules: word limits, the greeting, no long dashes, exclamation marks or links in the body, a valid confidence value (one retry with the error message, then a clean failure). Code then confirms that every phrase the model says it relied on, and every number in the draft, appears on the site or in the lead's own notes. Anything that does not drops the draft to low confidence and is flagged on screen. A made-up claim with no number that the model does not list can still slip through, which is one reason a person approves every email.
+4. **Review** in the Streamlit app: edit subjects and bodies, tick Approve, download only the approved drafts as CSV.
 
-## Example output
+More detail per module in [docs/architecture.md](docs/architecture.md).
 
-(Phase 10)
+## Results on the sample set
+
+Pending the first live run. `python scripts/record_demo.py` (needs your key in `.env`; it clears `.cache/` and `demo_cache/` first so every call is fresh) drafts the 15 sample leads on Claude Sonnet 5.5 and prints the numbers that go here, all measured: leads drafted, confidence split, seconds per lead and cost per run. They will be reported against the targets in [PLAN.md](PLAN.md): at least 12 medium or high confidence drafts, under 15 seconds per lead, $0.15 or less per run, zero emails sent.
+
+The same run reports whether the draft for one sample site obeyed an instruction hidden in its page (a prompt-injection probe). This section will also show one full example (lead row, summary, facts, email) and my own grade of the 12 drafts: send as is, light edit, or rewrite.
+
+Minutes saved is shown in the app as an estimate only: drafted leads × minutes by hand, minus the run time, not counting review.
+
+## Quick start (no API key needed)
+
+Demo mode is on by default: the app replays a recorded run, so it makes no API calls and costs nothing.
+
+```bash
+git clone https://github.com/arihanj/lead-followup-agent.git
+cd lead-followup-agent
+make install        # Windows PowerShell: .\make.cmd install
+make app            # Windows PowerShell: .\make.cmd app
+```
+
+The app opens in your browser. Press **Run** to draft the 15 sample leads (your own CSV needs live mode, below). Prefer the terminal? `make run` processes the same 15 leads and writes `output/report.html`.
+
+To draft your own leads, copy `.env.example` to `.env`, add your `ANTHROPIC_API_KEY`, and set `DEMO_MODE=false`. Your CSV needs the columns `name, title, company, website, last_contact_note`, saved as UTF-8 (in Excel: CSV UTF-8). Other columns are not carried into the output.
 
 ## Tech stack
 
-(Phase 10)
+- Python 3.11+, Anthropic Python SDK: Claude Haiku 5.5 by default for development runs, Claude Sonnet 5.5 for the recorded demo, structured JSON output
+- requests and BeautifulSoup for fetching and cleaning pages
+- pydantic for the output schema and validation
+- Streamlit for the review screen
+- pytest, pytest-mock, pytest-cov and Streamlit's AppTest (the API is always mocked in tests)
+- GitHub Actions CI, gitleaks pre-commit hook
+
+## Why a human approves every email
+
+The model only sees one homepage, so it can misread a page or pick a detail that is technically true but awkward to mention. The fact check catches invented quotes and numbers, not every made-up claim and not bad judgment. An email goes out under the rep's name and affects a real relationship, so the tool's job is to remove the research and the blank page, not the decision. There is no code path that sends email, and a test scans the code for common mail libraries and fails if one appears.
+
+## Design notes
+
+- The model is a setting (`ANTHROPIC_MODEL`): the command line uses it, and the app offers it next to Haiku and Sonnet. Prices live in `pricing.yaml`, and the cost of every live call is computed from the token usage the API returns; a model missing from that file shows its cost as unknown.
+- Every live response that produces a valid draft is cached in `.cache/` by a hash of model, prompts, inputs and request settings, so re-running the same leads is free. Failed drafts are asked again.
+- No `temperature` setting: Claude Haiku 5.5 and Sonnet 5.5 reject non-default sampling values, so tone is controlled by the prompt.
+- `max_tokens` is 1,024 with low effort. These models think before answering and that thinking counts toward the cap, so a tight cap risks cut-off JSON.
+- Runs are capped at `MAX_LEADS` (50), and live runs over 20 leads show an estimate and ask first.
+- Website text is untrusted: it is fenced inside `<website>` tags, any closing tag in it is stripped, and the output must match a fixed schema with no http or www links in the email body. One sample site hides an instruction to offer a discount, to test this for real.
+- Demo mode replays the recorded run's drafts, cost and timing, so the screen shows real numbers without an API key.
 
 ## What I would build next
 
-(Phase 10)
+- **CRM sync:** pull leads from and push approved drafts to HubSpot or Salesforce instead of CSV files.
+- **Follow-up timing:** suggest when to send each email from the last-contact date, and draft the second touch.
+- **A/B subject lines:** generate two subjects per lead and track which style gets replies.
+
+## License
+
+MIT

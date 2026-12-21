@@ -15,7 +15,7 @@ from pathlib import Path
 
 import anthropic
 
-from agent import sample_server
+from agent import cache, sample_server
 from agent.config import Settings, get_settings
 from agent.cost import CONFIRM_OVER_LEADS, estimate_run_usd
 from agent.draft import LeadDraft, draft_for_lead
@@ -82,13 +82,18 @@ def run(csv_path, progress_cb=None, settings: Settings | None = None, client=Non
     return RunResult(drafts, summary)
 
 
+RECORDED_SUMMARY = "run_summary"  # demo_cache/run_summary.json, written by scripts/record_demo.py
+TIMING_FIELDS = ("avg_seconds_per_lead", "total_seconds", "minutes_saved")
+
+
 def summarize(drafts: list[LeadDraft], wall_seconds: float, settings: Settings) -> dict:
     drafted = [d for d in drafts if not d.error]
     timed = drafted or drafts  # average over leads that did the full work
-    costs = [d.cost_usd for d in drafts if d.cost_usd is not None]
+    costs = [d.cost_usd for d in drafts]
+    priced = None not in costs  # a model missing from pricing.yaml makes the total unknown, not $0
     models = Counter(d.model for d in drafted if d.model)
     confidence = Counter(d.confidence for d in drafted)
-    return {
+    summary = {
         "mode": "demo" if settings.demo_mode else "live",
         "model": models.most_common(1)[0][0] if models else settings.model,
         "leads": len(drafts),
@@ -97,20 +102,39 @@ def summarize(drafts: list[LeadDraft], wall_seconds: float, settings: Settings) 
         "confidence": {level: confidence[level] for level in ("high", "medium", "low")},
         "avg_seconds_per_lead": round(sum(d.seconds for d in timed) / len(timed), 2) if timed else 0.0,
         "total_seconds": round(wall_seconds, 1),
-        "total_cost_usd": round(sum(costs), 4),
-        "cost_per_draft_usd": round(sum(costs) / len(drafted), 4) if drafted else 0.0,
-        # Time a rep would spend researching and writing each drafted lead by hand, minus the wait for this run.
-        "minutes_saved": round(len(drafted) * settings.minutes_per_lead_by_hand - wall_seconds / 60, 1),
+        "total_cost_usd": round(sum(costs), 4) if priced else None,
+        "cost_per_draft_usd": (round(sum(costs) / len(drafted), 4) if drafted else 0.0) if priced else None,
+        # Estimate: research-and-write time by hand for each drafted lead, minus the wait for this run.
+        # It leaves out the time a person spends reviewing drafts.
+        "minutes_saved": max(0.0, round(len(drafted) * settings.minutes_per_lead_by_hand - wall_seconds / 60, 1)),
     }
+    if settings.demo_mode:  # replaying takes a second and says nothing about real speed: use the recorded run's
+        recorded = cache.get(RECORDED_SUMMARY, cache.DEMO_DIR) or {}
+        same_run = (recorded.get("leads"), recorded.get("drafted")) == (len(drafts), len(drafted))
+        summary.update({k: recorded.get(k) if same_run else None for k in TIMING_FIELDS})
+    return summary
+
+
+def _num(value, fmt: str) -> str:
+    return "n/a" if value is None else format(value, fmt)
+
+
+def _money(value, fmt: str = ".4f") -> str:
+    return "unknown" if value is None else f"${value:{fmt}}"
 
 
 def write_csv(drafts: list[LeadDraft], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    rows = [{k: " | ".join(v) if isinstance(v, list) else v for k, v in d.model_dump().items()} for d in drafts]
+    rows = [{k: csv_safe(" | ".join(v) if isinstance(v, list) else v) for k, v in d.model_dump().items()} for d in drafts]
     with open(path, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(LeadDraft.model_fields))
         writer.writeheader()
         writer.writerows(rows)
+
+
+def csv_safe(value):
+    """Stop spreadsheet apps from running a cell as a formula (text from websites and the model is untrusted)."""
+    return "'" + value if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
 
 
 def write_report(drafts: list[LeadDraft], summary: dict, path: Path) -> None:
@@ -119,9 +143,9 @@ def write_report(drafts: list[LeadDraft], summary: dict, path: Path) -> None:
     conf = summary["confidence"]
     tiles = [
         ("Leads", f"{summary['drafted']} drafted / {summary['leads']}"),
-        ("Avg seconds per lead", f"{summary['avg_seconds_per_lead']:.1f}"),
-        ("Total cost", f"${summary['total_cost_usd']:.4f}"),
-        ("Minutes saved", f"{summary['minutes_saved']:.0f}"),
+        ("Avg seconds per lead", _num(summary["avg_seconds_per_lead"], ".1f")),
+        ("Total cost", _money(summary["total_cost_usd"])),
+        ("Minutes saved (est.)", _num(summary["minutes_saved"], ".0f")),
         ("Confidence", f"{conf['high']} high, {conf['medium']} medium, {conf['low']} low"),
     ]
     cards = []
@@ -132,7 +156,7 @@ def write_report(drafts: list[LeadDraft], summary: dict, path: Path) -> None:
             facts = "".join(
                 f"<li>{e(f)}{' <span class=flag>not found on site</span>' if f in d.unverified_facts else ''}</li>"
                 for f in d.facts_used
-            )
+            ) + "".join(f"<li class=flag>{e(u)}</li>" for u in d.unverified_facts if u not in d.facts_used)
             body = (
                 f"<p><b>Summary.</b> {e(d.company_summary)}</p><p><b>Likely pain point.</b> {e(d.likely_pain_point)}</p>"
                 f'<div class="email"><p class="subject">{e(d.email_subject)}</p><pre>{e(d.email_body)}</pre></div>'
@@ -146,7 +170,7 @@ def write_report(drafts: list[LeadDraft], summary: dict, path: Path) -> None:
             f'<p class="who">{e(d.name)}, {e(d.title)} &middot; {site}</p>'
             f"{body}</section>"
         )
-    note = "Demo mode: replayed a recorded live run, no API calls. Costs are from that recording." if summary["mode"] == "demo" else ""
+    note = "Demo mode: replayed a recorded live run, no API calls. Cost and timing are from that recording." if summary["mode"] == "demo" else ""
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Lead follow-up drafts</title>
 <style>
@@ -171,13 +195,13 @@ h1{{margin-bottom:.2rem}} .muted{{color:#666}} .tiles{{display:flex;flex-wrap:wr
 
 def print_summary(result: RunResult) -> None:
     s = result.summary
-    print(f"Processed {s['leads']} leads in {s['total_seconds']} s ({s['mode']} mode, {s['model']})")
+    print(f"Processed {s['leads']} leads in {_num(s['total_seconds'], '')} s ({s['mode']} mode, {s['model']})")
     print(f"  Drafted {s['drafted']}, failed {s['failed']}")
     print(f"  Confidence: {s['confidence']['high']} high, {s['confidence']['medium']} medium, {s['confidence']['low']} low")
-    print(f"  Avg seconds per lead: {s['avg_seconds_per_lead']}")
+    print(f"  Avg seconds per lead: {_num(s['avg_seconds_per_lead'], '')}")
     cost_note = " (recorded run; nothing spent now)" if s["mode"] == "demo" else ""
-    print(f"  Total cost: ${s['total_cost_usd']:.4f}, ${s['cost_per_draft_usd']:.4f} per draft{cost_note}")
-    print(f"  Minutes saved: {s['minutes_saved']}")
+    print(f"  Total cost: {_money(s['total_cost_usd'])}, {_money(s['cost_per_draft_usd'])} per draft{cost_note}")
+    print(f"  Minutes saved (estimate, excludes review time): {_num(s['minutes_saved'], '')}")
     for d in result.drafts:
         if d.error:
             print(f"  Not drafted - {d.company}: {d.error}")
@@ -197,7 +221,9 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         settings = get_settings()
-        n_leads = len(read_leads(args.csv_path))
+        leads = read_leads(args.csv_path)
+        check_run(leads, settings)  # lead cap and key first, so nobody approves a cost for a run that cannot start
+        n_leads = len(leads)
         if not settings.demo_mode and n_leads > CONFIRM_OVER_LEADS and not args.yes:
             estimate = estimate_run_usd(settings.model, n_leads)
             shown = f"about ${estimate:.2f}" if estimate is not None else "unknown (model not in pricing.yaml)"

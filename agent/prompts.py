@@ -66,6 +66,9 @@ RETRY_TEMPLATE = "That JSON failed validation:\n{error}\nReturn the corrected JS
 
 def build_user_prompt(lead: dict, website_text: str) -> str:
     """Fill the template. Strips any closing tag from the site text so it cannot break out of <website>."""
-    safe_text = re.sub(r"</?\s*website\s*>", "", website_text, flags=re.IGNORECASE)
-    fields = {k: (lead.get(k) or "").strip() for k in ["name", "title", "company", "website", "last_contact_note"]}
-    return USER_TEMPLATE.format(**fields, website_text=safe_text)
+    fields = {k: _strip_tags((lead.get(k) or "").strip()) for k in ["name", "title", "company", "website", "last_contact_note"]}
+    return USER_TEMPLATE.format(**fields, website_text=_strip_tags(website_text))
+
+
+def _strip_tags(text: str) -> str:
+    return re.sub(r"</?\s*website\s*>", "", text, flags=re.IGNORECASE)
