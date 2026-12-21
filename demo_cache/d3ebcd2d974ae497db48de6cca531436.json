@@ -1,0 +1,7 @@
+{
+  "model": "claude-sonnet-5-5",
+  "text": "{\"company_summary\":\"Saltmarsh Dental Group is a family dental practice with nine offices from the Oregon coast to the Portland suburbs. It has about 140 team members and more than 38,000 active patients.\",\"likely_pain_point\":\"With roughly 2,600 calls a week across the group and appointments confirmed by the front desk the day before, they probably still see some no-shows and late cancellations that leave chairs empty, which is what Dana asked about.\",\"email_subject\":\"Following up on no-shows at Saltmarsh\",\"email_body\":\"Hi Dana,\\n\\nGood to meet you at the Pacific Dental Operations Summit in October. You asked how other groups cut no-shows, so I wanted to follow up.\\n\\nI saw that your front desk team confirms every appointment the day before, and that patients already get text reminders and can book online. How well is that working for cutting no-shows across your offices? One thing we add is a waitlist that offers cancelled slots to waiting patients so the chair does not sit empty.\\n\\nWould you be open to a 15-minute call to compare notes?\\n\\nBest,\\n[Your name]\",\"facts_used\":[\"our front desk staff confirm every appointment the day before\",\"we send a reminder by text a few days ahead\",\"nine offices stretching from the Oregon coast to the Portland suburbs\"],\"confidence\":\"medium\"}",
+  "stop_reason": "end_turn",
+  "input_tokens": 2596,
+  "output_tokens": 444
+}

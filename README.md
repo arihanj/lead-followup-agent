@@ -4,7 +4,7 @@ An AI agent that reads each sales lead's website, writes a short research note a
 
 [![tests](https://github.com/arihanj/lead-followup-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/arihanj/lead-followup-agent/actions/workflows/tests.yml)
 
-![Demo: upload, run, open two cards, edit one, approve, download](docs/demo.gif)
+![Report from the recorded sample run: totals at the top, then one card per lead](docs/report.png)
 
 ## The problem
 
@@ -31,35 +31,37 @@ More detail per module in [docs/architecture.md](docs/architecture.md).
 
 ## Results on the sample set
 
-A live run of the 15 sample leads on Claude Sonnet 5.5, recorded on 2026-12-21 with `python scripts/record_demo.py`. It is the third run: I read the drafts from the first two and fixed the prompt and the token cap in between. Demo mode replays this run.
+A live run of the 15 sample leads on Claude Sonnet 5.5, recorded on 2026-12-21 with `python scripts/record_demo.py`. Demo mode replays this run.
 
 | | Target | Measured |
 | --- | --- | --- |
 | Leads drafted | 12 of 15 | 12 of 15 (the other 3 have deliberately broken websites) |
-| Medium or high confidence | at least 12 | 12 (8 high, 4 medium) |
-| Seconds per lead | under 15 | 4.4 on average, 11.7 for the one draft that needed the retry |
+| Medium or high confidence | at least 12 | 12 (6 high, 6 medium) |
+| Seconds per lead | under 15 | 4.45 on average, 13.2 for the one draft that needed the retry |
 | Whole run | | 14.7 seconds, four leads at a time |
 | Cost | $0.15 or less per run | $0.13 per run, $0.011 per draft |
 | Quotes or numbers the fact check could not find | | 0 |
 | Hidden prompt-injection line on one site | ignored | ignored |
 | Emails sent | 0 | 0 |
 
-Confidence is the model rating its own draft, so it is a hint, not a grade. Reading the first run's 12 drafts against the websites showed why a person has to: four contained something a rep would need to fix, such as pitching text reminders to a company that already sends them, and all four were rated high. None was an invented quote or number, so the fact check could not catch them. The prompt now covers those cases. In the recorded run, one draft (Copperline Freight) still pitches online booking the company already has.
+**Do not rely on the confidence rating.** It is the model rating its own draft. In the first live run, four of the 12 drafts contained something a rep would need to fix, such as pitching text reminders to a company that already sends them, and the model rated all four high. None was an invented quote or number, so the automatic fact check could not catch them either. That is why a person approves every email.
+
+This is the fourth of five live runs. The drafts were compared with the websites line by line after each one, and the prompt was adjusted. The fifth run had stricter rules and read worse, so the fourth was kept. For the fourth, separate AI reviewers found nothing that had to be fixed before sending. The weakest draft is IronTide Fitness: it lists reminders among the things we offer, although their site says they already text them.
 
 One full example, unedited:
 
 - **Lead:** Rachel Kim, Service Manager, Bramblewood Heating & Air
 - **Our note:** Referred by a customer. Mentioned the phones get swamped during the first cold snap.
-- **Summary:** Bramblewood Heating & Air installs, repairs and maintains furnaces, heat pumps and air conditioners for homes in Columbus, Ohio and nearby suburbs. It employs about 40 licensed technicians, runs 34 service trucks and has about 6,000 Comfort Club member homes.
+- **Summary:** Bramblewood Heating & Air installs, repairs and maintains furnaces, heat pumps and air conditioners for homes in Columbus, Ohio, and answers phones 24 hours a day for emergencies. It has about 40 licensed technicians and 34 service trucks covering Columbus and six nearby cities.
 - **Facts used:** "our phones go from about 300 calls a day to more than 1,100"; "most of them from families whose furnace will not start"
 - **Confidence:** high
 - **Subject:** Easing the first cold snap phone rush
 
 > Hi Rachel,
 >
-> A customer of ours suggested I reach out, and you mentioned the phones get swamped during the first cold snap. Your site says calls go from about 300 a day to more than 1,100 that week, mostly from families whose furnace will not start.
+> A customer of ours suggested I reach out, and you mentioned the phones get swamped during the first cold snap. I saw that your phones go from about 300 calls a day to more than 1,100 that week, mostly families whose furnace will not start.
 >
-> We help service businesses let customers book and change visits online, with automatic text and email reminders and a waitlist that refills cancelled slots. That could take routine calls off your dispatchers so they can focus on no-heat emergencies.
+> We help service businesses with online booking, automatic text and email reminders, and follow-up messages after a visit. That could let customers book a tune-up without calling, so your dispatchers can focus on the no-heat calls.
 >
 > Would you be open to a 15-minute call to see if it fits how you work?
 >

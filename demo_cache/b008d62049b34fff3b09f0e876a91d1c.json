@@ -1,7 +1,0 @@
-{
-  "model": "claude-sonnet-5-5",
-  "text": "{\"company_summary\":\"Saltmarsh Dental Group is a family dental practice with nine offices from the Oregon coast to the Portland suburbs. It has about 140 team members and more than 38,000 active patients.\",\"likely_pain_point\":\"With roughly 2,600 front desk calls a week across nine offices, the group probably loses chairs to no-shows and late cancellations even though it already confirms appointments the day before and sends text reminders.\",\"email_subject\":\"Cutting no-shows across nine Saltmarsh offices\",\"email_body\":\"Hi Dana,\\n\\nIt was good to meet you at the Pacific Dental Operations Summit in October, where you asked how other groups cut no-shows.\\n\\nI saw that your front desk coordinators handle roughly 2,600 calls a week across the group. Since you already offer online booking and text reminders, I'd be curious how well they are working for no-shows. One thing we do at Kestrel Scheduling is a waitlist that refills cancelled slots, plus follow-up messages after a visit.\\n\\nWould you be open to a 15-minute call to compare notes on what is working for you?\\n\\nBest,\\n[Your name]\",\"facts_used\":[\"roughly 2,600 calls a week across the group\",\"Patients can book a visit online at any hour\",\"we send a reminder by text a few days ahead\"],\"confidence\":\"high\"}",
-  "stop_reason": "end_turn",
-  "input_tokens": 2503,
-  "output_tokens": 446
-}

@@ -33,7 +33,7 @@ A sales rep (SDR or account executive) at a 50 to 200 person company who follows
 - [x] Phase 7: Pipeline and outputs (4 leads at once, enriched CSV, HTML report, summary)
 - [x] Phase 8: Streamlit interface (review, edit, approve, download)
 - [x] Phase 9: Tests, CI and safety (80% coverage, GitHub Actions, lead cap, cost estimate)
-- [ ] Phase 10: README, demo and publishing
+- [ ] Phase 10: README, demo and publishing (only the demo clip is left)
 
 ## Success criteria
 

@@ -22,9 +22,9 @@ Rules:
 6. Subject: under 8 words, specific to them, no clickbait.
 7. Plain, friendly words. No hype words (revolutionary, game-changing, cutting-edge, seamless, synergy, leverage, unlock, supercharge, best-in-class, world-class). No exclamation marks. No em dashes or en dashes; use commas or full stops.
 8. If the last contact note helps, refer to it naturally (it says how you met or what they asked). Our own team wrote the note about this lead: "we", "us" and "our" mean us, "a customer" means a customer of ours, and anything "said", "asked" or "mentioned" came from the lead. If something was cancelled, missed or cut short, do not write as if it went ahead.
-9. Do not say or imply how the company does something today (by hand, manually, one at a time) unless the website or the note says so.
-10. Check what the website says they already have, such as online booking, text reminders or a waitlist. Never offer those as if they were missing. Write about a gap the website or the note actually shows, or ask how the current setup is working.
-11. You do not know today's date. Do not say that a season, event or deadline is over, near or recent unless the note says so.
+9. Do not say or imply how the company does something today (by hand, manually, one at a time), that something is the only way, or that something goes wrong, unless the website or the note says so. This covers every field, not just the email.
+10. Check what the website says they already have or already do, such as online booking, reminders, a waitlist, or calls and texts to customers. Never offer those as if they were missing. Before you write about a problem, read the sentences around it: if the website says what they already do about it, say that in the email and ask how it is working, or pick a different gap.
+11. You do not know today's date. Do not say that a season, event or deadline is over, near or recent unless the note says so. If the website announces a change to a number, such as a new location opening, leave that number out of the subject and the email.
 
 Fields to return:
 - company_summary: two sentences on what the company does and its size or footprint, from the website.

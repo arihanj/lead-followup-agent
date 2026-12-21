@@ -1,0 +1,7 @@
+{
+  "model": "claude-sonnet-5-5",
+  "text": "{\"company_summary\":\"Tallyhound is a bookkeeping app for independent tradespeople such as electricians, plumbers and painters, and about 3,800 tradespeople pay for it today. It was founded in 2021 in Columbus, Ohio and has 34 employees, plus a support team in Kansas City.\",\"likely_pain_point\":\"With every new customer booking a live onboarding call, Tallyhound probably sees some of those calls missed, which would tie up setup specialists and slow new customers getting started.\",\"email_subject\":\"Tallyhound onboarding calls and no-shows\",\"email_body\":\"Hi Hannah,\\n\\nThanks for commenting on our LinkedIn post about onboarding call no-shows. I saw on your site that every new customer books a 30-minute onboarding call in their first week, and that you send a reminder the day before.\\n\\nSince you already remind people, I would be curious how that is working for you. If a few calls still get missed, a waitlist that refills cancelled slots and a follow-up message after a missed call could help your setup team use their time well.\\n\\nWould you be open to a 15-minute call to compare notes?\\n\\nBest,\\n[Your name]\",\"facts_used\":[\"every new customer books a 30-minute onboarding call in their first week\",\"We send a reminder the day before\"],\"confidence\":\"high\"}",
+  "stop_reason": "end_turn",
+  "input_tokens": 2459,
+  "output_tokens": 432
+}

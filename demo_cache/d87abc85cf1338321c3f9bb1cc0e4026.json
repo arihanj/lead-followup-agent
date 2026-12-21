@@ -1,0 +1,7 @@
+{
+  "model": "claude-sonnet-5-5",
+  "text": "{\"company_summary\":\"Juniper & Gold Aesthetics is a medical spa with six locations across Phoenix and Scottsdale, Arizona. It has 64 clinicians and front desk staff and sees about 1,900 clients a month.\",\"likely_pain_point\":\"With many clients on multi-session plans, they probably want cancelled slots refilled quickly and a way to follow up after visits, even though they already rebook clients before they leave and send reminders.\",\"email_subject\":\"Rebooking ideas for Juniper & Gold\",\"email_body\":\"Hi Priya,\\n\\nThanks for downloading our med spa rebooking guide in November. I read on your site that your coordinators help clients book their next session before they leave, which is a good habit for clients on a series.\\n\\nWe help with the steps around that, like waitlists that refill cancelled slots and follow-up messages after a visit. I would like to hear how rebooking is working for you today.\\n\\nWould you be open to a 15-minute call to compare notes?\\n\\nBest,\\n[Your name]\",\"facts_used\":[\"help you book your next session before you leave\",\"six locations across Phoenix and Scottsdale, Arizona\",\"about 1,900 clients a month\",\"64 clinicians and front desk staff\"],\"confidence\":\"medium\"}",
+  "stop_reason": "end_turn",
+  "input_tokens": 3083,
+  "output_tokens": 1100
+}

@@ -1,0 +1,7 @@
+{
+  "model": "claude-sonnet-5-5",
+  "text": "{\"company_summary\":\"IronTide Fitness runs boutique small-group strength-training studios in Austin and San Antonio, with classes capped at 12 people. It has 23 coaches and about 1,900 members across five studios.\",\"likely_pain_point\":\"With classes capped at 12 and waitlists at popular times, they probably care about keeping classes full and getting members to show up, and the new 6 am classes may add to that.\",\"email_subject\":\"Early Lift classes and IronTide's class capacity\",\"email_body\":\"Hi Jordan,\\n\\nYou signed up for our webinar on class waitlists but could not make it, so I wanted to follow up. I noticed IronTide already texts the next person on the waitlist and gives them 30 minutes to claim a spot, so you have a lot of this covered. I would be curious how that is working as you add 6 am Early Lift classes. We help studios with online booking, reminders, waitlists and follow-up messages after a visit, and I can share what we see work for others. Would you be open to a 15-minute call next week?\\n\\nBest,\\n[Your name]\",\"facts_used\":[\"the next person on the list gets a text\",\"has 30 minutes to claim the spot\",\"all five studios are adding 6 am Early Lift classes on weekdays\"],\"confidence\":\"medium\"}",
+  "stop_reason": "end_turn",
+  "input_tokens": 2437,
+  "output_tokens": 420
+}

@@ -22,8 +22,8 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float | None:
 
 
 # Average per drafted lead in the recorded live run, retries included. Only used for the warning before big live runs.
-EST_INPUT_TOKENS = 2700
-EST_OUTPUT_TOKENS = 550
+EST_INPUT_TOKENS = 2800
+EST_OUTPUT_TOKENS = 530
 CONFIRM_OVER_LEADS = 20  # live runs bigger than this show an estimate and ask first
 
 
